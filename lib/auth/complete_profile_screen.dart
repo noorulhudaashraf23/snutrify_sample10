@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'premium_screen.dart';
+import '../screens/main_app_root.dart';
 
 class CompleteProfileScreen extends StatefulWidget {
   const CompleteProfileScreen({super.key});
@@ -55,6 +57,16 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     }
   }
 
+  /// After premium sheet closes → Go to registered app root (Scan Tab)
+  void _goToRegisteredScan(BuildContext context) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const MainAppRoot(),   // 🔥 NO selectedIndex anymore
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bg = Colors.grey.shade100;
@@ -80,7 +92,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // HEADER GRADIENT
+                  // HEADER
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
@@ -121,7 +133,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                     ),
                   ),
 
-                  // FORM AREA
+                  // BODY CONTENT
                   Container(
                     width: double.infinity,
                     decoration: const BoxDecoration(
@@ -143,6 +155,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          //------------------------------------------------------------
+                          // BASIC INFORMATION
+                          //------------------------------------------------------------
                           const Text(
                             'Basic Information',
                             style: TextStyle(
@@ -152,30 +167,24 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           ),
                           const SizedBox(height: 12),
 
-                          // Gender chips
-                          const Text(
-                            'Gender',
-                            style: TextStyle(fontSize: 13),
-                          ),
+                          const Text('Gender', style: TextStyle(fontSize: 13)),
                           const SizedBox(height: 8),
+
                           Row(
                             children: [
-                              _choiceChip('Male', _gender == 'Male', () {
-                                setState(() => _gender = 'Male');
-                              }),
+                              _choiceChip('Male', _gender == 'Male',
+                                  () => setState(() => _gender = 'Male')),
                               const SizedBox(width: 8),
-                              _choiceChip('Female', _gender == 'Female', () {
-                                setState(() => _gender = 'Female');
-                              }),
+                              _choiceChip('Female', _gender == 'Female',
+                                  () => setState(() => _gender = 'Female')),
                               const SizedBox(width: 8),
-                              _choiceChip('Other', _gender == 'Other', () {
-                                setState(() => _gender = 'Other');
-                              }),
+                              _choiceChip('Other', _gender == 'Other',
+                                  () => setState(() => _gender = 'Other')),
                             ],
                           ),
+
                           const SizedBox(height: 16),
 
-                          // Age + Weight
                           Row(
                             children: [
                               Expanded(
@@ -193,14 +202,18 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
 
+                          const SizedBox(height: 12),
                           _textField(
                             label: 'Height (cm)',
                             controller: _heightController,
                           ),
+
                           const SizedBox(height: 24),
 
+                          //------------------------------------------------------------
+                          // LIFESTYLE
+                          //------------------------------------------------------------
                           const Text(
                             'Lifestyle',
                             style: TextStyle(
@@ -210,11 +223,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           ),
                           const SizedBox(height: 12),
 
-                          const Text(
-                            'Activity Level',
-                            style: TextStyle(fontSize: 13),
-                          ),
+                          const Text('Activity Level',
+                              style: TextStyle(fontSize: 13)),
                           const SizedBox(height: 6),
+
                           _dropdown(
                             hint: 'Select activity level',
                             value: _activity,
@@ -226,31 +238,33 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             ],
                             onChanged: (v) => setState(() => _activity = v),
                           ),
+
                           const SizedBox(height: 16),
 
-                          const Text(
-                            'Goal',
-                            style: TextStyle(fontSize: 13),
-                          ),
+                          const Text('Goal', style: TextStyle(fontSize: 13)),
                           const SizedBox(height: 8),
+
                           Wrap(
                             spacing: 8,
                             children: [
                               _choiceChip('Lose Weight', _goal == 'Lose Weight',
-                                  () {
-                                setState(() => _goal = 'Lose Weight');
-                              }),
-                              _choiceChip('Maintain', _goal == 'Maintain', () {
-                                setState(() => _goal = 'Maintain');
-                              }),
-                              _choiceChip('Build Muscle',
-                                  _goal == 'Build Muscle', () {
-                                setState(() => _goal = 'Build Muscle');
-                              }),
+                                  () => setState(() => _goal = 'Lose Weight')),
+                              _choiceChip(
+                                  'Maintain',
+                                  _goal == 'Maintain',
+                                  () => setState(() => _goal = 'Maintain')),
+                              _choiceChip(
+                                  'Build Muscle',
+                                  _goal == 'Build Muscle',
+                                  () => setState(() => _goal = 'Build Muscle')),
                             ],
                           ),
+
                           const SizedBox(height: 24),
 
+                          //------------------------------------------------------------
+                          // DIETARY PREFERENCES
+                          //------------------------------------------------------------
                           const Text(
                             'Dietary Preferences',
                             style: TextStyle(
@@ -260,11 +274,10 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                           ),
                           const SizedBox(height: 12),
 
-                          const Text(
-                            'Diet Type',
-                            style: TextStyle(fontSize: 13),
-                          ),
+                          const Text('Diet Type',
+                              style: TextStyle(fontSize: 13)),
                           const SizedBox(height: 6),
+
                           _dropdown(
                             hint: 'Select diet type',
                             value: _dietType,
@@ -278,14 +291,16 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             ],
                             onChanged: (v) => setState(() => _dietType = v),
                           ),
+
                           const SizedBox(height: 18),
 
-                          // Allergies
-                          const Text(
-                            'Food Allergies',
-                            style: TextStyle(fontSize: 13),
-                          ),
+                          //------------------------------------------------------------
+                          // ALLERGIES
+                          //------------------------------------------------------------
+                          const Text('Food Allergies',
+                              style: TextStyle(fontSize: 13)),
                           const SizedBox(height: 8),
+
                           Row(
                             children: [
                               Expanded(
@@ -299,39 +314,36 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                               _addButton(onTap: _addAllergy),
                             ],
                           ),
+
                           if (_allergies.isNotEmpty) ...[
                             const SizedBox(height: 8),
                             Wrap(
                               spacing: 6,
                               runSpacing: 4,
                               children: _allergies
-                                  .map(
-                                    (a) => Chip(
-                                      label: Text(
-                                        a,
-                                        style: const TextStyle(fontSize: 11),
-                                      ),
-                                      backgroundColor: Colors.white,
-                                      deleteIcon: const Icon(
-                                        Icons.close,
-                                        size: 16,
-                                      ),
-                                      onDeleted: () {
-                                        setState(() => _allergies.remove(a));
-                                      },
-                                    ),
-                                  )
+                                  .map((a) => Chip(
+                                        label: Text(a,
+                                            style:
+                                                const TextStyle(fontSize: 11)),
+                                        backgroundColor: Colors.white,
+                                        deleteIcon: const Icon(Icons.close,
+                                            size: 16),
+                                        onDeleted: () =>
+                                            setState(() => _allergies.remove(a)),
+                                      ))
                                   .toList(),
                             ),
                           ],
+
                           const SizedBox(height: 18),
 
-                          // Disliked foods
-                          const Text(
-                            'Disliked Foods (Optional)',
-                            style: TextStyle(fontSize: 13),
-                          ),
+                          //------------------------------------------------------------
+                          // DISLIKED FOODS
+                          //------------------------------------------------------------
+                          const Text('Disliked Foods (Optional)',
+                              style: TextStyle(fontSize: 13)),
                           const SizedBox(height: 8),
+
                           Row(
                             children: [
                               Expanded(
@@ -345,35 +357,32 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                               _addButton(onTap: _addDisliked),
                             ],
                           ),
+
                           if (_dislikedFoods.isNotEmpty) ...[
                             const SizedBox(height: 8),
                             Wrap(
                               spacing: 6,
                               runSpacing: 4,
                               children: _dislikedFoods
-                                  .map(
-                                    (f) => Chip(
-                                      label: Text(
-                                        f,
-                                        style: const TextStyle(fontSize: 11),
-                                      ),
-                                      backgroundColor: Colors.white,
-                                      deleteIcon: const Icon(
-                                        Icons.close,
-                                        size: 16,
-                                      ),
-                                      onDeleted: () {
-                                        setState(
-                                            () => _dislikedFoods.remove(f));
-                                      },
-                                    ),
-                                  )
+                                  .map((f) => Chip(
+                                        label: Text(f,
+                                            style:
+                                                const TextStyle(fontSize: 11)),
+                                        backgroundColor: Colors.white,
+                                        deleteIcon: const Icon(Icons.close,
+                                            size: 16),
+                                        onDeleted: () => setState(
+                                            () => _dislikedFoods.remove(f)),
+                                      ))
                                   .toList(),
                             ),
                           ],
+
                           const SizedBox(height: 24),
 
-                          // SAVE & CONTINUE BUTTON
+                          //------------------------------------------------------------
+                          // SAVE & CONTINUE
+                          //------------------------------------------------------------
                           SizedBox(
                             width: double.infinity,
                             child: DecoratedBox(
@@ -388,7 +397,15 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                               ),
                               child: ElevatedButton(
                                 onPressed: () {
-                                  // TODO: handle submit / navigate
+                                  showModalBottomSheet(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    backgroundColor: Colors.transparent,
+                                    builder: (_) => PremiumBottomSheet(
+                                      onClosedToScan: () =>
+                                          _goToRegisteredScan(context),
+                                    ),
+                                  );
                                 },
                                 style: ElevatedButton.styleFrom(
                                   elevation: 0,
@@ -423,7 +440,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     );
   }
 
-  // ---------- UI HELPERS ----------
+  // -------------------------------------------------------------
+  // UI COMPONENT HELPERS
+  // -------------------------------------------------------------
 
   Widget _choiceChip(String label, bool selected, VoidCallback onTap) {
     return GestureDetector(
@@ -458,10 +477,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label.isNotEmpty) ...[
-          Text(
-            label,
-            style: const TextStyle(fontSize: 13),
-          ),
+          Text(label, style: const TextStyle(fontSize: 13)),
           const SizedBox(height: 6),
         ],
         TextField(
@@ -480,9 +496,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(color: Colors.grey.shade300),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFF00DFA2)),
+            focusedBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(14)),
+              borderSide: BorderSide(color: Color(0xFF00DFA2)),
             ),
           ),
         ),
@@ -542,10 +558,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
             borderRadius: BorderRadius.circular(18),
           ),
         ),
-        child: const Text(
-          'Add',
-          style: TextStyle(fontSize: 13),
-        ),
+        child: const Text('Add', style: TextStyle(fontSize: 13)),
       ),
     );
   }

@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:snutrify/auth/register_screen.dart';
 import 'guest_root.dart';
+import 'package:snutrify/auth/login_screen.dart'; 
 
+// central list so we can tune / reuse it
+const _onboardingImagePaths = [
+  'lib/assets/images/onboarding_1.jpg',
+  'lib/assets/images/photo-1490645935967-10de6ba17061.jpg',
+  'lib/assets/images/onboarding2.jpg',
+  'lib/assets/images/onboarding_6.jpg',
+  'lib/assets/images/onboarding_5.jpg',
+  'lib/assets/images/onboarding_10.jpg',
+];
 
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({super.key});
@@ -13,6 +23,18 @@ class OnboardingFlow extends StatefulWidget {
 class _OnboardingFlowState extends State<OnboardingFlow> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Preload all onboarding images so they appear faster
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final path in _onboardingImagePaths) {
+        precacheImage(AssetImage(path), context);
+      }
+    });
+  }
 
   void _goToPage(int index) {
     _pageController.animateToPage(
@@ -26,14 +48,12 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     const totalPages = 6; // 0..5
     if (_currentPage < totalPages - 1) {
       _goToPage(_currentPage + 1);
-    } else {
-      // TODO: navigate to Login / Home for registered users
     }
   }
 
   void _skip() {
     const totalPages = 6;
-    _goToPage(totalPages - 1); // jump to "Choose Experience"
+    _goToPage(totalPages - 1);
   }
 
   @override
@@ -47,16 +67,16 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             controller: _pageController,
             onPageChanged: (index) => setState(() => _currentPage = index),
             children: const [
-              IntroSnutrifyPage(),          // NEW 0) Intro page
-              SmartFoodScanningPage(),      // 1
-              PersonalizedSuggestionsPage(),// 2
-              InsightsTrackingPage(),       // 3
-              WelcomeSnutrifyPage(),        // 4
-              ChooseExperiencePage(),       // 5
+              IntroSnutrifyPage(),
+              SmartFoodScanningPage(),
+              PersonalizedSuggestionsPage(),
+              InsightsTrackingPage(),
+              WelcomeSnutrifyPage(),
+              ChooseExperiencePage(),
             ],
           ),
 
-          // Dots + button (all pages except last)
+          // dots + next button
           if (_currentPage < totalPages - 1)
             Positioned(
               bottom: 40,
@@ -95,7 +115,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                           ),
                         ),
                         child: Text(
-                          // “Get Started” on the screen before ChooseExperience
                           _currentPage == 4 ? 'Get Started' : 'Next',
                           style: const TextStyle(
                             fontSize: 18,
@@ -109,7 +128,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
               ),
             ),
 
-          // Skip (all pages except last)
+          // skip
           if (_currentPage < totalPages - 1)
             Positioned(
               top: 50,
@@ -121,7 +140,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
-                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -132,7 +150,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 }
 
-/// Common background + overlay wrapper
+/// Background Wrapper (now optimized)
 class _OnboardingBackground extends StatelessWidget {
   final String imagePath;
   final Widget child;
@@ -144,26 +162,38 @@ class _OnboardingBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Image.asset(
-            imagePath,
-            fit: BoxFit.cover,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth.toInt()
+            : null;
+
+        return Container(
+          color: Colors.black, // shown while image is decoding
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                  imagePath,
+                  fit: BoxFit.cover,
+                  // downscale image to screen-ish width so decode is cheaper
+                  cacheWidth: width != null && width > 0 ? width * 2 : null,
+                  filterQuality: FilterQuality.low,
+                ),
+              ),
+              Positioned.fill(
+                child: Container(color: Colors.black.withOpacity(0.45)),
+              ),
+              child,
+            ],
           ),
-        ),
-        Positioned.fill(
-          child: Container(
-            color: Colors.black.withOpacity(0.45),
-          ),
-        ),
-        child,
-      ],
+        );
+      },
     );
   }
 }
 
-/// Top Snutrify bar (used on some pages)
+/// App Branding Bar
 class _TopBrandBar extends StatelessWidget {
   const _TopBrandBar();
 
@@ -174,32 +204,23 @@ class _TopBrandBar extends StatelessWidget {
       left: 24,
       right: 24,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF00DFA2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.eco,
-                  color: Colors.white,
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Snutrify',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: const BoxDecoration(
+              color: Color(0xFF00DFA2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.eco, color: Colors.white, size: 18),
+          ),
+          const SizedBox(width: 8),
+          const Text(
+            'Snutrify',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -207,14 +228,13 @@ class _TopBrandBar extends StatelessWidget {
   }
 }
 
-
+/// 0) FIRST PAGE
 class IntroSnutrifyPage extends StatelessWidget {
   const IntroSnutrifyPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return _OnboardingBackground(
-      
       imagePath: 'lib/assets/images/onboarding_1.jpg',
       child: Center(
         child: Padding(
@@ -222,7 +242,6 @@ class IntroSnutrifyPage extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Logo card
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -236,19 +255,15 @@ class IntroSnutrifyPage extends StatelessWidget {
                     CircleAvatar(
                       radius: 18,
                       backgroundColor: Color(0xFF00DFA2),
-                      child: Icon(
-                        Icons.eco,
-                        color: Colors.white,
-                        size: 20,
-                      ),
+                      child: Icon(Icons.eco, color: Colors.white, size: 20),
                     ),
                     SizedBox(width: 10),
                     Text(
                       'Snutrify',
                       style: TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w600,
                         color: Colors.black87,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -257,11 +272,7 @@ class IntroSnutrifyPage extends StatelessWidget {
               const SizedBox(height: 32),
               const Text(
                 'Welcome to Snutrify',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: TextStyle(color: Colors.white, fontSize: 15),
               ),
               const SizedBox(height: 12),
               const Text(
@@ -300,11 +311,8 @@ class SmartFoodScanningPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.camera_alt_outlined,
-                    color: Colors.white,
-                    size: 46,
-                  ),
+                  Icon(Icons.camera_alt_outlined,
+                      color: Colors.white, size: 46),
                   SizedBox(height: 20),
                   Text(
                     'Smart Food Scanning',
@@ -317,13 +325,11 @@ class SmartFoodScanningPage extends StatelessWidget {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Point your camera at any food. Our AI '
-                    'instantly detects ingredients and provides '
-                    'detailed nutrition information.',
+                    'Point your camera at any food. Our AI instantly detects\n'
+                    'ingredients and provides detailed nutrition information.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 14,
                       height: 1.5,
                     ),
                   ),
@@ -354,11 +360,8 @@ class PersonalizedSuggestionsPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.lightbulb_outline,
-                    color: Colors.white,
-                    size: 46,
-                  ),
+                  Icon(Icons.lightbulb_outline,
+                      color: Colors.white, size: 46),
                   SizedBox(height: 20),
                   Text(
                     'Personalized Suggestions',
@@ -371,13 +374,11 @@ class PersonalizedSuggestionsPage extends StatelessWidget {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Get tailored meal recommendations based '
-                    'on your dietary preferences, allergies, '
-                    'and fitness goals.',
+                    'Get tailored meal recommendations based on your\n'
+                    'diet preferences, allergies, and fitness goals.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 14,
                       height: 1.5,
                     ),
                   ),
@@ -408,11 +409,7 @@ class InsightsTrackingPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.show_chart,
-                    color: Colors.white,
-                    size: 46,
-                  ),
+                  Icon(Icons.show_chart, color: Colors.white, size: 46),
                   SizedBox(height: 20),
                   Text(
                     'Insights & Tracking',
@@ -425,13 +422,11 @@ class InsightsTrackingPage extends StatelessWidget {
                   ),
                   SizedBox(height: 12),
                   Text(
-                    'Visualize your nutrition journey with '
-                    'detailed analytics, progress charts, and '
-                    'health insights.',
+                    'Visualize your nutrition journey with detailed\n'
+                    'analytics and progress charts.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 14,
                       height: 1.5,
                     ),
                   ),
@@ -458,21 +453,10 @@ class WelcomeSnutrifyPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(
-                  Icons.eco,
-                  color: Colors.white,
-                  size: 40,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
+            children: const [
+              Icon(Icons.eco, color: Colors.white, size: 40),
+              SizedBox(height: 20),
+              Text(
                 'Snutrify',
                 style: TextStyle(
                   color: Colors.white,
@@ -480,17 +464,15 @@ class WelcomeSnutrifyPage extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'Welcome to Snutrify\n\n'
+              SizedBox(height: 12),
+              Text(
+                'Welcome to Snutrify!\n\n'
                 'Your AI-powered nutrition companion.\n'
-                'Track meals, get insights, and achieve\n'
-                'your health goals effortlessly.',
+                'Track meals, get insights, and achieve your goals.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white,
                   height: 1.4,
-                  fontSize: 14,
                 ),
               ),
             ],
@@ -501,7 +483,7 @@ class WelcomeSnutrifyPage extends StatelessWidget {
   }
 }
 
-/// 5) Choose Your Experience (Full Access / Guest)
+/// 5) Final Page — Choose Experience
 class ChooseExperiencePage extends StatelessWidget {
   const ChooseExperiencePage({super.key});
 
@@ -526,14 +508,11 @@ class ChooseExperiencePage extends StatelessWidget {
               const SizedBox(height: 4),
               const Text(
                 'Get started with Snutrify today',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Colors.white70),
               ),
               const SizedBox(height: 24),
 
-              // Full Access Card
+              // Full Access card
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -548,11 +527,8 @@ class ChooseExperiencePage extends StatelessWidget {
                         CircleAvatar(
                           radius: 16,
                           backgroundColor: Color(0xFF00DFA2),
-                          child: Icon(
-                            Icons.star_rate_rounded,
-                            color: Colors.white,
-                            size: 18,
-                          ),
+                          child: Icon(Icons.star_rate_rounded,
+                              color: Colors.white, size: 18),
                         ),
                         SizedBox(width: 8),
                         Text(
@@ -568,21 +544,18 @@ class ChooseExperiencePage extends StatelessWidget {
                     const Text(
                       'Create an account to unlock all premium features.',
                       style: TextStyle(
-                        color: Colors.black87,
                         fontSize: 13,
+                        color: Colors.black87,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Wrap(
-                      spacing: 12,
-                      runSpacing: 6,
-                      children: [
-                        _FeatureChip(label: 'Meal Plans'),
-                        _FeatureChip(label: 'AI Chat'),
-                        _FeatureChip(label: 'Analytics'),
-                        _FeatureChip(label: 'History'),
-                      ],
-                    ),
+                    const _FeatureLine(label: 'Meal Plans'),
+                    const SizedBox(height: 6),
+                    const _FeatureLine(label: 'AI Chat'),
+                    const SizedBox(height: 6),
+                    const _FeatureLine(label: 'Analytics'),
+                    const SizedBox(height: 6),
+                    const _FeatureLine(label: 'History'),
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
@@ -596,7 +569,8 @@ class ChooseExperiencePage extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          padding:
+                              const EdgeInsets.symmetric(vertical: 12),
                           backgroundColor: const Color(0xFF00DFA2),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30),
@@ -612,30 +586,41 @@ class ChooseExperiencePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Text(
-                          'Already have an account? ',
-                          style: TextStyle(fontSize: 13),
-                        ),
-                        Text(
-                          'Log In',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF00DFA2),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
+                Row(
+  mainAxisAlignment: MainAxisAlignment.center,
+  children: [
+    const Text(
+      'Already have an account? ',
+      style: TextStyle(fontSize: 13),
+    ),
+    GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const LoginScreen(),
+          ),
+        );
+      },
+      child: const Text(
+        'Log In',
+        style: TextStyle(
+          fontSize: 13,
+          color: Color(0xFF00DFA2),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  ],
+),
+
                   ],
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              // Guest Card
+              // Guest card
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -650,11 +635,8 @@ class ChooseExperiencePage extends StatelessWidget {
                         CircleAvatar(
                           radius: 16,
                           backgroundColor: Color(0xFFE0E0E0),
-                          child: Icon(
-                            Icons.photo_camera_outlined,
-                            color: Colors.black87,
-                            size: 18,
-                          ),
+                          child: Icon(Icons.photo_camera_outlined,
+                              color: Colors.black87, size: 18),
                         ),
                         SizedBox(width: 8),
                         Text(
@@ -670,8 +652,8 @@ class ChooseExperiencePage extends StatelessWidget {
                     const Text(
                       'Scan food and see basic nutrient info only.',
                       style: TextStyle(
-                        color: Colors.black87,
                         fontSize: 13,
+                        color: Colors.black87,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -679,7 +661,8 @@ class ChooseExperiencePage extends StatelessWidget {
                       width: double.infinity,
                       child: OutlinedButton(
                         onPressed: () {
-                          Navigator.of(context).pushReplacement(
+                          Navigator.pushReplacement(
+                            context,
                             MaterialPageRoute(
                               builder: (_) => const GuestRoot(),
                             ),
@@ -699,7 +682,6 @@ class ChooseExperiencePage extends StatelessWidget {
                           'Try as Guest',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.black87,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -725,25 +707,23 @@ class ChooseExperiencePage extends StatelessWidget {
   }
 }
 
-class _FeatureChip extends StatelessWidget {
+/// little feature row inside Full Access card
+class _FeatureLine extends StatelessWidget {
   final String label;
-
-  const _FeatureChip({required this.label});
+  const _FeatureLine({required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
-          Icons.check_circle,
-          color: Color(0xFF00DFA2),
-          size: 16,
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12),
+        const Icon(Icons.check_circle,
+            color: Color(0xFF00DFA2), size: 16),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 13),
+          ),
         ),
       ],
     );
