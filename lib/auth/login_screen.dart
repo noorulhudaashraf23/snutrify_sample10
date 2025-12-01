@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:snutrify/screens/guest_root.dart';
 import 'register_screen.dart';
+import 'forgot_password_screen.dart'; // <-- NEW
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -30,17 +31,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = true);
 
-    // TODO: replace with Firebase Auth later:
-    // await FirebaseAuth.instance.signInWithEmailAndPassword(
-    //   email: _emailController.text.trim(),
-    //   password: _passwordController.text.trim(),
-    // );
-
-    await Future.delayed(const Duration(seconds: 1)); // mock delay
+    // TODO: replace with real Auth
+    await Future.delayed(const Duration(seconds: 1));
 
     setState(() => _isLoading = false);
 
-    // For now, just navigate to GuestRoot or your real Home screen
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
@@ -51,18 +46,17 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // dark edges like your design
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // background image
+          // BG image
           Positioned.fill(
             child: Image.asset(
-              'lib/assets/images/onboarding_3.jpg', 
+              'lib/assets/images/onboarding_3.jpg',
               fit: BoxFit.cover,
             ),
           ),
-          // dark overlay
+          // Dark overlay
           Positioned.fill(
             child: Container(color: Colors.black.withOpacity(0.45)),
           ),
@@ -74,10 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // top spacing
                     const SizedBox(height: 12),
-
-                    // TITLE
                     const Text(
                       'Welcome Back',
                       style: TextStyle(
@@ -95,10 +86,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         fontSize: 13,
                       ),
                     ),
-
                     const SizedBox(height: 24),
 
-                    // WHITE CARD
+                    // CARD
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
@@ -118,7 +108,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Email
                             _inputField(
                               label: 'Email address',
                               icon: Icons.email_outlined,
@@ -135,8 +124,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                             ),
                             const SizedBox(height: 12),
-
-                            // Password
                             _inputField(
                               label: 'Password',
                               icon: Icons.lock_outline,
@@ -169,12 +156,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             const SizedBox(height: 8),
 
-                            // Forgot password
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton(
                                 onPressed: () {
-                                  // TODO: Forgot password flow later
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const ForgotPasswordScreen(),
+                                    ),
+                                  );
                                 },
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
@@ -194,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             const SizedBox(height: 8),
 
-                            // Sign In button (green gradient like design)
+                            // Sign in button
                             SizedBox(
                               width: double.infinity,
                               child: DecoratedBox(
@@ -246,7 +238,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             const SizedBox(height: 16),
 
-                            // Divider "Or continue with"
+                            // OR
                             Row(
                               children: [
                                 Expanded(
@@ -274,16 +266,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ],
                             ),
-
                             const SizedBox(height: 12),
 
-                            // Google button (placeholder, ready for later)
+                            // Google button
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton(
-                                onPressed: () {
-                                  // TODO: Google sign-in with Firebase
-                                },
+                                onPressed: () {},
                                 style: OutlinedButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 12),
@@ -320,7 +309,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 20),
 
-                    // Bottom links (outside card)
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -351,7 +339,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 14),
 
-                    // Continue as guest button
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
@@ -401,8 +388,6 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
-  // ----- small helper for text fields -----
 
   Widget _inputField({
     required String label,
