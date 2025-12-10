@@ -1,4 +1,6 @@
+// lib/auth/forgot_password_screen.dart
 import 'package:flutter/material.dart';
+import 'auth_service.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -23,19 +25,32 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     setState(() => _isSending = true);
 
-    // TODO: implement real "send reset link" (e.g. Firebase auth)
-    await Future.delayed(const Duration(seconds: 1));
+    try {
+      await AuthService.instance
+          .sendPasswordResetEmail(_emailController.text);
 
-    setState(() => _isSending = false);
-
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Password reset link sent to ${_emailController.text.trim()}',
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Password reset link sent to ${_emailController.text.trim()}',
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceFirst('FirebaseAuthException', '').trim(),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSending = false);
+      }
+    }
   }
 
   @override
@@ -47,7 +62,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           // Background image
           Positioned.fill(
             child: Image.asset(
-              'lib/assets/images/forgot_image.jpg', 
+              'lib/assets/images/forgot_image.jpg',
               fit: BoxFit.cover,
             ),
           ),

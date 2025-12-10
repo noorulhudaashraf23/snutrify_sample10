@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // <-- NEW
+
 import 'package:snutrify/screens/settings_bottom_sheet.dart';
 import '../auth/login_screen.dart';
 import 'settings_bottom_sheet.dart';
 import '../auth/premium_screen.dart';
-
-
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,7 +14,32 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
- 
+  String _userName = 'Guest';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserName();
+  }
+
+  void _loadUserName() {
+    final user = FirebaseAuth.instance.currentUser;
+
+    String name = 'Guest';
+
+    if (user != null) {
+      if (user.displayName != null && user.displayName!.trim().isNotEmpty) {
+        name = user.displayName!.trim();
+      } else if (user.email != null && user.email!.contains('@')) {
+        name = user.email!.split('@').first;
+      } else {
+        name = 'User';
+      }
+    }
+
+    _userName = name; // sync, no need setState in initState for simple assign
+  }
+
   void _openSideDashboard() {
     showModalBottomSheet(
       context: context,
@@ -27,7 +52,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: FractionallySizedBox(
               widthFactor: 0.82,
               child: _HomeSidePanel(
-                onViewSettings: _openSettingsSheet, 
+                onViewSettings: _openSettingsSheet,
+                userName: _userName, // <-- pass name to side panel
               ),
             ),
           ),
@@ -37,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openSettingsSheet() {
-    Navigator.pop(context); 
+    Navigator.pop(context);
 
     showModalBottomSheet(
       context: context,
@@ -57,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-           
+            // TOP CARD
             Container(
               margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
@@ -90,26 +116,32 @@ class _HomeScreenState extends State<HomeScreen> {
                             shape: BoxShape.circle,
                             color: Colors.white.withOpacity(0.22),
                           ),
-                          child: const Icon(Icons.menu,
-                              color: Colors.white, size: 20),
+                          child: const Icon(
+                            Icons.menu,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            const Text(
                               'Good Morning',
                               style: TextStyle(
-                                  color: Colors.white70, fontSize: 12),
+                                color: Colors.white70,
+                                fontSize: 16,
+                              ),
                             ),
                             Text(
-                              'N_ashraf',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600),
+                              _userName, // <-- dynamic name
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ],
                         ),
@@ -148,8 +180,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-
-                  
                   Row(
                     children: const [
                       Expanded(
@@ -177,21 +207,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-          
+            // BODY
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                
                     Container(
                       height: 130,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22),
                         image: const DecorationImage(
-                          image:
-                              AssetImage('lib/assets/images/home_image.jpg'),
+                          image: AssetImage('lib/assets/images/home_image.jpg'),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -212,9 +240,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: const Text(
                           "Stay Consistent!\nYou're 350 cal away from today's goal.",
                           style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500),
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ),
@@ -222,8 +251,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const Text(
                       'Quick Actions',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -247,11 +278,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const SizedBox(height: 24),
 
-             
                     const Text(
                       'AI Meal Suggestions',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const _PremiumCardRow(
@@ -263,11 +295,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const SizedBox(height: 20),
 
-                   
                     const Text(
                       'Weekly Analytics',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const _PremiumCardRow(
@@ -289,8 +322,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _HomeSidePanel extends StatelessWidget {
   final VoidCallback onViewSettings;
+  final String userName; // <-- NEW
 
-  const _HomeSidePanel({required this.onViewSettings});
+  const _HomeSidePanel({
+    required this.onViewSettings,
+    required this.userName,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -316,14 +353,18 @@ class _HomeSidePanel extends StatelessWidget {
                       color: brandTeal,
                       shape: BoxShape.circle,
                     ),
-                    child:
-                        const Icon(Icons.bolt_rounded, color: Colors.white),
+                    child: const Icon(
+                      Icons.bolt_rounded,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(width: 10),
                   const Text(
                     'Snutrify',
                     style: TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w600),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const Spacer(),
                   IconButton(
@@ -340,8 +381,10 @@ class _HomeSidePanel extends StatelessWidget {
                 children: [
                   const Text(
                     'Chat History',
-                    style:
-                        TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 12),
 
@@ -371,13 +414,18 @@ class _HomeSidePanel extends StatelessWidget {
                   const SizedBox(height: 4),
                   const Row(
                     children: [
-                      Icon(Icons.photo_camera_back_outlined,
-                          size: 16, color: Colors.black54),
+                      Icon(
+                        Icons.photo_camera_back_outlined,
+                        size: 16,
+                        color: Colors.black54,
+                      ),
                       SizedBox(width: 6),
                       Text(
                         'Scan History',
                         style: TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w600),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -414,32 +462,37 @@ class _HomeSidePanel extends StatelessWidget {
                       borderRadius: BorderRadius.circular(22),
                       onTap: onViewSettings,
                       child: Row(
-                        children: const [
-                          CircleAvatar(
+                        children: [
+                          const CircleAvatar(
                             radius: 16,
                             backgroundImage: AssetImage(
                               'lib/assets/images/profile_image.jpg',
                             ),
                           ),
-                          SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'N_ashraf',
-                              style: TextStyle(
+                              userName, // <-- dynamic name here too
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 13,
                               ),
                             ),
                           ),
-                          Text(
+                          const Text(
                             'View Settings',
                             style: TextStyle(
-                                color: Colors.white, fontSize: 12),
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
                           ),
-                          SizedBox(width: 4),
-                          Icon(Icons.chevron_right,
-                              color: Colors.white, size: 18),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                         ],
                       ),
                     ),
@@ -454,23 +507,34 @@ class _HomeSidePanel extends StatelessWidget {
   }
 }
 
+// ------------- other widgets stay same -----------------
+
 class _ChatHistoryItem extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const _ChatHistoryItem(
-      {required this.title, required this.subtitle});
+  const _ChatHistoryItem({
+    required this.title,
+    required this.subtitle,
+  });
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       dense: true,
-      leading: const Icon(Icons.radio_button_unchecked,
-          color: Colors.black45, size: 16),
-      title: Text(title,
-          style: const TextStyle(fontSize: 13, color: Colors.black87)),
-      subtitle: Text(subtitle,
-          style: const TextStyle(fontSize: 11, color: Colors.black54)),
+      leading: const Icon(
+        Icons.radio_button_unchecked,
+        color: Colors.black45,
+        size: 16,
+      ),
+      title: Text(
+        title,
+        style: const TextStyle(fontSize: 13, color: Colors.black87),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(fontSize: 11, color: Colors.black54),
+      ),
     );
   }
 }
@@ -481,11 +545,12 @@ class _ScanHistoryItem extends StatelessWidget {
   final String calories;
   final String timeLabel;
 
-  const _ScanHistoryItem(
-      {required this.imagePath,
-      required this.title,
-      required this.calories,
-      required this.timeLabel});
+  const _ScanHistoryItem({
+    required this.imagePath,
+    required this.title,
+    required this.calories,
+    required this.timeLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -493,17 +558,24 @@ class _ScanHistoryItem extends StatelessWidget {
       dense: true,
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(14),
-        child: Image.asset(imagePath,
-            width: 34, height: 34, fit: BoxFit.cover),
+        child: Image.asset(
+          imagePath,
+          width: 34,
+          height: 34,
+          fit: BoxFit.cover,
+        ),
       ),
-      title: Text(title,
-          style: const TextStyle(fontSize: 13, color: Colors.black87)),
-      subtitle: Text('$calories • $timeLabel',
-          style: const TextStyle(fontSize: 11, color: Colors.black54)),
+      title: Text(
+        title,
+        style: const TextStyle(fontSize: 13, color: Colors.black87),
+      ),
+      subtitle: Text(
+        '$calories • $timeLabel',
+        style: const TextStyle(fontSize: 11, color: Colors.black54),
+      ),
     );
   }
 }
-
 
 class _StatCard extends StatelessWidget {
   final IconData icon;
@@ -529,9 +601,10 @@ class _StatCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 6)),
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 6),
+          ),
         ],
       ),
       child: Column(
@@ -539,16 +612,28 @@ class _StatCard extends StatelessWidget {
         children: [
           Icon(icon, color: iconColor, size: 20),
           const SizedBox(height: 6),
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 12, color: Colors.black54)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(value,
-              style: const TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w600)),
-          Text(subtitle,
-              style: const TextStyle(
-                  fontSize: 11, color: Colors.black45)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              fontSize: 11,
+              color: Colors.black45,
+            ),
+          ),
         ],
       ),
     );
@@ -559,7 +644,10 @@ class _QuickActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  const _QuickActionButton({required this.icon, required this.label});
+  const _QuickActionButton({
+    required this.icon,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -577,9 +665,11 @@ class _QuickActionButton extends StatelessWidget {
           children: [
             Icon(icon, color: brandTeal, size: 24),
             const SizedBox(height: 6),
-            Text(label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12)),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12),
+            ),
           ],
         ),
       ),
@@ -609,47 +699,60 @@ class _PremiumCardRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Premium tag
           Row(
             children: const [
               Icon(Icons.lock_outline, size: 18, color: brandTeal),
               SizedBox(width: 8),
-              Text('Premium',
-                  style: TextStyle(fontSize: 11, color: Colors.black54)),
+              Text(
+                'Premium',
+                style: TextStyle(fontSize: 11, color: Colors.black54),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 4),
-
-          Text(subtitle,
-              style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
           const SizedBox(height: 10),
-
           Align(
             alignment: Alignment.centerRight,
             child: ElevatedButton(
               onPressed: () {},
               style: ElevatedButton.styleFrom(
                 backgroundColor: brandTeal,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18)),
+                  borderRadius: BorderRadius.circular(18),
+                ),
               ),
-              child: Text(buttonText,
-                  style: const TextStyle(color: Colors.white, fontSize: 12)),
+              child: Text(
+                buttonText,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                ),
+              ),
             ),
           ),
         ],

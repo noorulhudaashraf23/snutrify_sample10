@@ -1,4 +1,4 @@
-package com.example.snutrify
+package com.example.snutrifysample
 
 import io.flutter.embedding.android.FlutterActivity
 

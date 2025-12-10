@@ -1,7 +1,11 @@
+// lib/auth/login_screen.dart
 import 'package:flutter/material.dart';
 import 'package:snutrify/screens/guest_root.dart';
+import '../screens/main_app_root.dart';
+
 import 'register_screen.dart';
-import 'forgot_password_screen.dart'; // <-- NEW
+import 'forgot_password_screen.dart';
+import 'auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -31,16 +35,34 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = true);
 
-    // TODO: replace with real Auth
-    await Future.delayed(const Duration(seconds: 1));
+    try {
+      await AuthService.instance.signInWithEmail(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
 
-    setState(() => _isLoading = false);
+      if (!mounted) return;
 
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const GuestRoot()),
-    );
+      // Logged in -> go to registered app root
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const MainAppRoot(),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceFirst('FirebaseAuthException', '').trim(),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -268,11 +290,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 12),
 
-                            // Google button
+                            // Google button (still TODO)
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  // TODO: Implement Google sign-in later
+                                },
                                 style: OutlinedButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 12),

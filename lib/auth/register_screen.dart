@@ -1,7 +1,10 @@
+// lib/auth/register_screen.dart
 import 'package:flutter/material.dart';
 import 'complete_profile_screen.dart';
 import 'login_screen.dart';
 import 'package:snutrify/screens/guest_root.dart';
+
+import 'auth_service.dart'; // <-- NEW
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -41,21 +44,40 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+    });
 
-    // TODO: replace with Firebase createUserWithEmailAndPassword
-    await Future.delayed(const Duration(seconds: 1)); // mock delay
+    try {
+      await AuthService.instance.signUpWithEmail(
+        name: _name.text,
+        email: _email.text,
+        password: _password.text,
+      );
 
-    if (!mounted) return;
-    setState(() => _isLoading = false);
+      if (!mounted) return;
 
-    // Go to Complete Profile (registered flow)
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const CompleteProfileScreen(),
-      ),
-    );
+      // Account created -> go to Complete Profile flow
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const CompleteProfileScreen(),
+        ),
+      );
+    } catch (e) {
+      // Basic error handling (FirebaseAuthException will land here too)
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().replaceFirst('FirebaseAuthException', '').trim(),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override

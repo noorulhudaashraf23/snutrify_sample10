@@ -1,7 +1,17 @@
+// lib/main.dart
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 import 'screens/onboarding_flow.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const SnutrifyApp());
 }
 
@@ -18,7 +28,7 @@ class SnutrifyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF00DFA2),
         ),
-        fontFamily: 'Roboto', 
+        fontFamily: 'Roboto',
       ),
       home: const OnboardingFlow(),
     );

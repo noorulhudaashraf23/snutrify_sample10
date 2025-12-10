@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "259245425614",
+    "project_id": "snutrifysample",
+    "storage_bucket": "snutrifysample.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:259245425614:android:60b75d0a150679a526e19f",
+        "android_client_info": {
+          "package_name": "com.example.snutrifysample"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDLhDMLgYkKW9pmB0w4Cytm4VmIOJoKh0Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
