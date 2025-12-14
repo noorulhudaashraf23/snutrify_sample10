@@ -24,7 +24,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
 
   bool get _isDark => _appearance == ThemeMode.dark;
 
-  // ----------------- DIALOGS / POPUPS -----------------
+  
 
   void _openEditEmailDialog() {
     final controller = TextEditingController(text: _email);
@@ -131,7 +131,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       backgroundColor: Colors.transparent,
       builder: (_) => PremiumBottomSheet(
         onClosedToScan: () {
-          // In settings we only update subscription flag.
+          
           setState(() {
             _isPremium = true;
           });

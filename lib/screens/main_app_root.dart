@@ -4,7 +4,7 @@ import 'scan_screen.dart';
 import 'chat_screen.dart';
 
 class MainAppRoot extends StatefulWidget {
-  /// 0 = Home, 1 = Scan, 2 = Chat
+  
   final int selectedIndex;
 
   const MainAppRoot({
@@ -20,8 +20,9 @@ class _MainAppRootState extends State<MainAppRoot> {
   late int _index;
 
   final List<Widget> _pages = const [
-    HomeScreen(),
+  
     ScanScreen(),
+      HomeScreen(),
     ChatScreen(),
   ];
 
@@ -30,7 +31,7 @@ class _MainAppRootState extends State<MainAppRoot> {
   @override
   void initState() {
     super.initState();
-    _index = widget.selectedIndex; // start on requested tab (e.g. 1 = Scan)
+    _index = widget.selectedIndex; 
   }
 
   @override
@@ -42,15 +43,15 @@ class _MainAppRootState extends State<MainAppRoot> {
         children: _pages,
       ),
 
-      // ------- CUSTOM BOTTOM NAV -------
+      
       bottomNavigationBar: SizedBox(
         height: 80,
         child: Stack(
           alignment: Alignment.bottomCenter,
           children: [
-            // White rounded bar
+            
             Positioned.fill(
-              top: 20, // leave space for floating scan button
+              top: 20, 
               child: Container(
                 decoration: const BoxDecoration(
                   color: Colors.white,
@@ -76,7 +77,7 @@ class _MainAppRootState extends State<MainAppRoot> {
                       label: 'Home',
                       pageIndex: 0,
                     ),
-                    const SizedBox(width: 60), // gap under center button
+                    const SizedBox(width: 60), 
                     _bottomItem(
                       icon: Icons.chat_bubble_outline,
                       label: 'Chat',
@@ -87,7 +88,7 @@ class _MainAppRootState extends State<MainAppRoot> {
               ),
             ),
 
-            // Floating Scan button
+            
             Positioned(
               top: 0,
               child: GestureDetector(
@@ -127,7 +128,7 @@ class _MainAppRootState extends State<MainAppRoot> {
     );
   }
 
-  // ---------- bottom item for Home / Chat ----------
+  
   Widget _bottomItem({
     required IconData icon,
     required String label,

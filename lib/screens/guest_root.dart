@@ -46,7 +46,7 @@ class _GuestRootState extends State<GuestRoot> {
   }
 }
 
-/// HOME TAB (Unlock Full Features)
+
 class GuestHomeScreen extends StatelessWidget {
   const GuestHomeScreen({super.key});
 
@@ -98,7 +98,7 @@ class GuestHomeScreen extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: navigate to signup
+                  
                 },
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -141,7 +141,7 @@ class GuestHomeScreen extends StatelessWidget {
   }
 }
 
-/// SCAN TAB (guest scanning + permission handler)
+
 class GuestScanScreen extends StatefulWidget {
   const GuestScanScreen({super.key});
 
@@ -157,7 +157,7 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
       if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => const FoodDetectedScreen(), // uses new file
+          builder: (_) => const FoodDetectedScreen(), 
         ),
       );
     } else if (status.isPermanentlyDenied) {
@@ -179,7 +179,7 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            // Info banner at top
+            
             Positioned(
               top: 16,
               left: 16,
@@ -206,7 +206,7 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
               ),
             ),
 
-            // Center scanning frame + text
+          
             Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -286,7 +286,7 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
   }
 }
 
-/// CHAT TAB (AI Chat Locked)
+
 class GuestChatLockedScreen extends StatelessWidget {
   const GuestChatLockedScreen({super.key});
 
@@ -336,7 +336,7 @@ class GuestChatLockedScreen extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // TODO: go to signup
+                  
                 },
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),

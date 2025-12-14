@@ -3,7 +3,7 @@ import 'package:snutrify/auth/register_screen.dart';
 import 'guest_root.dart';
 import 'package:snutrify/auth/login_screen.dart'; 
 
-// central list so we can tune / reuse it
+
 const _onboardingImagePaths = [
   'lib/assets/images/onboarding_1.jpg',
   'lib/assets/images/photo-1490645935967-10de6ba17061.jpg',
@@ -28,7 +28,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   void initState() {
     super.initState();
 
-    // Preload all onboarding images so they appear faster
+  
     WidgetsBinding.instance.addPostFrameCallback((_) {
       for (final path in _onboardingImagePaths) {
         precacheImage(AssetImage(path), context);
@@ -76,7 +76,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             ],
           ),
 
-          // dots + next button
+        
           if (_currentPage < totalPages - 1)
             Positioned(
               bottom: 40,
@@ -150,7 +150,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 }
 
-/// Background Wrapper (now optimized)
+
 class _OnboardingBackground extends StatelessWidget {
   final String imagePath;
   final Widget child;
@@ -169,14 +169,14 @@ class _OnboardingBackground extends StatelessWidget {
             : null;
 
         return Container(
-          color: Colors.black, // shown while image is decoding
+          color: Colors.black, 
           child: Stack(
             children: [
               Positioned.fill(
                 child: Image.asset(
                   imagePath,
                   fit: BoxFit.cover,
-                  // downscale image to screen-ish width so decode is cheaper
+                  
                   cacheWidth: width != null && width > 0 ? width * 2 : null,
                   filterQuality: FilterQuality.low,
                 ),
@@ -193,7 +193,7 @@ class _OnboardingBackground extends StatelessWidget {
   }
 }
 
-/// App Branding Bar
+
 class _TopBrandBar extends StatelessWidget {
   const _TopBrandBar();
 
@@ -228,7 +228,7 @@ class _TopBrandBar extends StatelessWidget {
   }
 }
 
-/// 0) FIRST PAGE
+
 class IntroSnutrifyPage extends StatelessWidget {
   const IntroSnutrifyPage({super.key});
 
@@ -294,7 +294,7 @@ class IntroSnutrifyPage extends StatelessWidget {
   }
 }
 
-/// 1) Smart Food Scanning
+
 class SmartFoodScanningPage extends StatelessWidget {
   const SmartFoodScanningPage({super.key});
 
@@ -343,7 +343,7 @@ class SmartFoodScanningPage extends StatelessWidget {
   }
 }
 
-/// 2) Personalized Suggestions
+
 class PersonalizedSuggestionsPage extends StatelessWidget {
   const PersonalizedSuggestionsPage({super.key});
 
@@ -392,7 +392,7 @@ class PersonalizedSuggestionsPage extends StatelessWidget {
   }
 }
 
-/// 3) Insights & Tracking
+
 class InsightsTrackingPage extends StatelessWidget {
   const InsightsTrackingPage({super.key});
 
@@ -440,7 +440,7 @@ class InsightsTrackingPage extends StatelessWidget {
   }
 }
 
-/// 4) Welcome to Snutrify
+
 class WelcomeSnutrifyPage extends StatelessWidget {
   const WelcomeSnutrifyPage({super.key});
 
@@ -482,10 +482,12 @@ class WelcomeSnutrifyPage extends StatelessWidget {
     );
   }
 }
-
-/// 5) Final Page — Choose Experience
 class ChooseExperiencePage extends StatelessWidget {
   const ChooseExperiencePage({super.key});
+
+  static const _teal = Color(0xFF00B7C6); 
+  static const _green = Color(0xFF20C997); 
+    static const _blue = Color(0xFF2D9CDB);  
 
   @override
   Widget build(BuildContext context) {
@@ -493,7 +495,7 @@ class ChooseExperiencePage extends StatelessWidget {
       imagePath: 'lib/assets/images/onboarding_10.jpg',
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -501,162 +503,281 @@ class ChooseExperiencePage extends StatelessWidget {
                 'Choose Your Experience',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 18,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               const Text(
                 'Get started with Snutrify today',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14,
+                ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 18),
 
-              // Full Access card
+              
               Container(
-                padding: const EdgeInsets.all(20),
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.14),
+                      blurRadius: 18,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                  
                     Row(
-                      children: const [
-                        CircleAvatar(
-                          radius: 16,
-                          backgroundColor: Color(0xFF00DFA2),
-                          child: Icon(Icons.star_rate_rounded,
-                              color: Colors.white, size: 18),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                      
+                        Container(
+                          height: 42,
+                          width: 42,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF00C6A9), 
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                              Icons.auto_awesome_rounded,
+                             color: Colors.white,
+                            size: 22,
+                          ),
                         ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Full Access',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text(
+                                'Full Access',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Create an account to unlock all\npremium features',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1.25,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Create an account to unlock all premium features.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.black87,
-                      ),
-                    ),
+
                     const SizedBox(height: 12),
-                    const _FeatureLine(label: 'Meal Plans'),
-                    const SizedBox(height: 6),
-                    const _FeatureLine(label: 'AI Chat'),
-                    const SizedBox(height: 6),
-                    const _FeatureLine(label: 'Analytics'),
-                    const SizedBox(height: 6),
-                    const _FeatureLine(label: 'History'),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const RegisterScreen(),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          padding:
-                              const EdgeInsets.symmetric(vertical: 12),
-                          backgroundColor: const Color(0xFF00DFA2),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
+
+                    
+                    Row(
+                      children: const [
+                                            Expanded(
+  child: _FeatureItem(
+    text: 'Meal Plans',
+    icon: Icons.trending_up,     
+    iconBg: Color(0xFFE6F7EF),
+    iconColor: Color(0xFF1DBF73),
+  ),
+),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: _FeatureItem(
+                            text: 'AI Chat',
+                            icon: Icons.auto_awesome,
+                            iconBg: Color.fromARGB(26, 0, 255, 242),
+                            iconColor: Color.fromARGB(255, 71, 226, 231),
                           ),
                         ),
-                        child: const Text(
-                          'Create Account',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                Row(
-  mainAxisAlignment: MainAxisAlignment.center,
-  children: [
-    const Text(
-      'Already have an account? ',
-      style: TextStyle(fontSize: 13),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: const [
+                       Expanded(
+  child: _FeatureItem(
+    text: 'Analytics',
+    icon: Icons.trending_up,     
+    iconBg: Color(0xFFE6F7EF),
+    iconColor: Color(0xFF1DBF73),
+  ),
+),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: _FeatureItem(
+                            text: 'History',
+                            icon: Icons.lock_outline,
+                            iconBg: Color.fromARGB(26, 0, 255, 242),
+                            iconColor: Color.fromARGB(255, 71, 226, 231),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    
+                   SizedBox(
+  width: double.infinity,
+  child: ElevatedButton(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const RegisterScreen(),
+        ),
+      );
+    },
+    style: ElevatedButton.styleFrom(
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+      ),
     ),
-    GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const LoginScreen(),
+    child: Ink(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFF00DFA2),
+            Color(0xFF00E5FF),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Container(
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: const Text(
+          'Create Account',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
           ),
-        );
-      },
-      child: const Text(
-        'Log In',
-        style: TextStyle(
-          fontSize: 13,
-          color: Color(0xFF00DFA2),
-          fontWeight: FontWeight.w600,
         ),
       ),
     ),
-  ],
+  ),
 ),
 
+const SizedBox(height: 10),
+
+
+                
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          'Already have an account? ',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const LoginScreen(),
+                              ),
+                            );
+                          },
+                          child: const Text(
+                            'Log In',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color.fromARGB(255, 0, 198, 185),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
-              // Guest card
+              
               Container(
-                padding: const EdgeInsets.all(20),
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
+                  color: const Color(0xFFF2F2F2),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.10),
+                      blurRadius: 16,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      children: const [
-                        CircleAvatar(
-                          radius: 16,
-                          backgroundColor: Color(0xFFE0E0E0),
-                          child: Icon(Icons.photo_camera_outlined,
-                              color: Colors.black87, size: 18),
+                      children: [
+                        Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE6E6E6),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.photo_camera_outlined,
+                            color: Colors.black54,
+                            size: 22,
+                          ),
                         ),
-                        SizedBox(width: 8),
-                        Text(
-                          'Continue as Guest',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: const [
+                              Text(
+                                'Continue as Guest',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Scan food and see basic nutrient info\nonly',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1.25,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Scan food and see basic nutrient info only.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
+
+                    
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(
@@ -669,20 +790,23 @@ class ChooseExperiencePage extends StatelessWidget {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          backgroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(26),
                           ),
                           side: const BorderSide(
-                            color: Colors.black26,
+                            color: Color(0xFFE0E0E0),
                             width: 1.2,
                           ),
+                          foregroundColor: Colors.black87,
                         ),
                         child: const Text(
                           'Try as Guest',
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -691,12 +815,12 @@ class ChooseExperiencePage extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               const Text(
                 'You can always upgrade later in settings',
                 style: TextStyle(
                   color: Colors.white70,
-                  fontSize: 12,
+                  fontSize: 11,
                 ),
               ),
             ],
@@ -707,22 +831,43 @@ class ChooseExperiencePage extends StatelessWidget {
   }
 }
 
-/// little feature row inside Full Access card
-class _FeatureLine extends StatelessWidget {
-  final String label;
-  const _FeatureLine({required this.label});
+
+class _FeatureItem extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  final Color iconBg;
+  final Color iconColor;
+
+  const _FeatureItem({
+    required this.text,
+    required this.icon,
+    required this.iconBg,
+    required this.iconColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.check_circle,
-            color: Color(0xFF00DFA2), size: 16),
-        const SizedBox(width: 6),
+        Container(
+          height: 18,
+          width: 18,
+          decoration: BoxDecoration(
+            color: iconBg,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 12, color: iconColor),
+        ),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            label,
-            style: const TextStyle(fontSize: 13),
+            text,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black87,
+              fontWeight: FontWeight.w500,
+            ),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],

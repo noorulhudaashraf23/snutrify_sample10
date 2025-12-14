@@ -469,7 +469,7 @@ class _ChatSidePanel extends StatelessWidget {
 
                   const SizedBox(height: 18),
 
-                  // Profile + View Settings (opens same SettingsSheet)
+                  
                   Container(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                     decoration: BoxDecoration(
@@ -525,7 +525,7 @@ class _ChatSidePanel extends StatelessWidget {
   }
 }
 
-// Re-used small tiles (same style as Home dashboard)
+
 
 class _ChatHistoryItem extends StatelessWidget {
   final String title;
@@ -599,7 +599,6 @@ class _ScanHistoryItem extends StatelessWidget {
   }
 }
 
-// suggestion pill under chat greeting
 class _SuggestionChip extends StatelessWidget {
   final String label;
   const _SuggestionChip({required this.label});

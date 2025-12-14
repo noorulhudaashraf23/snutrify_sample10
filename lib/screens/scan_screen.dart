@@ -52,7 +52,7 @@ class _ScanScreenState extends State<ScanScreen> {
     super.dispose();
   }
 
-  // -------- GALLERY PICK ----------
+
   Future<void> _pickFromGallery() async {
     final picker = ImagePicker();
     final XFile? file =
@@ -63,7 +63,7 @@ class _ScanScreenState extends State<ScanScreen> {
     _openResultScreen(File(file.path));
   }
 
-  // -------- SCAN (CAPTURE) ----------
+ 
   Future<void> _captureAndScan() async {
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
       return;
@@ -84,7 +84,7 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  // ------- NAVIGATE TO RESULT SCREEN -------
+
   void _openResultScreen(File imageFile) {
     Navigator.push(
       context,
@@ -101,14 +101,13 @@ class _ScanScreenState extends State<ScanScreen> {
       body: Stack(
         alignment: Alignment.center,
         children: [
-          // CAMERA PREVIEW
+         
           Positioned.fill(
             child: _isCameraReady && _cameraController != null
                 ? CameraPreview(_cameraController!)
                 : Container(color: Colors.black),
           ),
 
-          // dim gradient at bottom to match design
           Positioned.fill(
             child: IgnorePointer(
               child: Container(
@@ -161,7 +160,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
 
-          // ----------- SCAN FRAME + TEXT -------------
+        
           Positioned(
             top: 140,
             child: Column(
@@ -195,7 +194,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
 
-          // ---------- GALLERY BUTTON ----------
+          
           Positioned(
             bottom: 180,
             child: Column(
@@ -233,7 +232,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
 
-          // ---------- FLOATING SCAN BUTTON ----------
+       
           Positioned(
             bottom: 40,
             child: GestureDetector(

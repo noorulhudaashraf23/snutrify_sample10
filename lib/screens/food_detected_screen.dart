@@ -1,9 +1,9 @@
-// food_detected_screen.dart
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 
 class FoodDetectedScreen extends StatelessWidget {
-  final File? imageFile;   // <-- now optional
+  final File? imageFile;   
 
   const FoodDetectedScreen({
     super.key,
@@ -80,7 +80,7 @@ class FoodDetectedScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Example nutrition card
+            
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
