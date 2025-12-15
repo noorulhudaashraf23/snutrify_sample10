@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:snutrify/auth/login_screen.dart';
+import 'package:snutrify/auth/register_screen.dart';
 import 'food_detected_screen.dart'; 
+import '../auth/register_screen.dart';
+
 
 class GuestRoot extends StatefulWidget {
   const GuestRoot({super.key});
@@ -96,44 +100,59 @@ class GuestHomeScreen extends StatelessWidget {
             const SizedBox(height: 30),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  
-                },
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  backgroundColor: const Color(0xFF00DFA2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                child: const Text(
-                  'Create Free Account',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
+              child:ElevatedButton(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RegisterScreen(),
+      ),
+    );
+  },
+  style: ElevatedButton.styleFrom(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    backgroundColor: const Color(0xFF00DFA2),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(30),
+    ),
+  ),
+  child: const Text(
+    'Create Free Account',
+    style: TextStyle(
+      fontSize: 16,
+      color: Colors.white,
+    ),
+  ),
+),
             ),
-            const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Text(
-                  'Already have an account? ',
-                  style: TextStyle(fontSize: 14),
-                ),
-                Text(
-                  'Log In',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF00DFA2),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+  mainAxisAlignment: MainAxisAlignment.center,
+  children: [
+    const Text(
+      'Already have an account? ',
+      style: TextStyle(fontSize: 14),
+    ),
+    GestureDetector(
+      onTap: () {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const LoginScreen(),
+          ),
+        );
+      },
+      child: const Text(
+        'Log In',
+        style: TextStyle(
+          fontSize: 14,
+          color: Color(0xFF00DFA2),
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+  ],
+)
+
           ],
         ),
       ),

@@ -21,8 +21,9 @@ class _MainAppRootState extends State<MainAppRoot> {
 
   final List<Widget> _pages = const [
   
-    ScanScreen(),
+    
       HomeScreen(),
+       ScanScreen(),
     ChatScreen(),
   ];
 

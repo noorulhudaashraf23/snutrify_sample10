@@ -54,7 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const MainAppRoot()),
+        MaterialPageRoute(builder: (_) => const MainAppRoot(selectedIndex: 1)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -292,7 +292,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             const SizedBox(height: 12),
 
-                            // ✅ Google button with REAL logo image
+                            
                             SizedBox(
                               width: double.infinity,
                               height: 46,

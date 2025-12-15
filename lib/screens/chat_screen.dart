@@ -33,7 +33,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _openSettingsSheet() {
-    Navigator.pop(context); // close side panel first
+    Navigator.pop(context); 
 
     showModalBottomSheet(
       context: context,
@@ -59,7 +59,7 @@ class _ChatScreenState extends State<ChatScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // ---------- HEADER (teal card like Figma) ----------
+            
             Container(
               margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
@@ -82,7 +82,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 children: [
                   Row(
                     children: [
-                      // Hamburger (opens same dashboard as Home)
+                    
                       InkWell(
                         borderRadius: BorderRadius.circular(999),
                         onTap: _openSideDashboard,
@@ -124,7 +124,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           ],
                         ),
                       ),
-                      // search icon
+                      
                       Container(
                         width: 34,
                         height: 34,
@@ -141,43 +141,20 @@ class _ChatScreenState extends State<ChatScreen> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  // Search bar under header text
-                  Container(
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.18),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Row(
-                      children: const [
-                        Icon(Icons.search,
-                            size: 18, color: Colors.white70),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Search messages...',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                
+           
                 ],
               ),
             ),
 
-            // ---------- CHAT BODY ----------
+            
             Expanded(
               child: Container(
                 color: Colors.white,
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                   children: [
-                    // Bot greeting bubble
+                  
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Container(

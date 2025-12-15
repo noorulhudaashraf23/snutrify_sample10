@@ -236,7 +236,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       disabledBackgroundColor: Colors.transparent,
       shadowColor: Colors.transparent,
       elevation: 0,
-      padding: EdgeInsets.zero, // IMPORTANT for full gradient fill
+      padding: EdgeInsets.zero, 
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
       ),
@@ -294,7 +294,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 16),
 
-                    // Already have an account? Log In
+                    
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -323,7 +323,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                     const SizedBox(height: 12),
 
-                    // Continue as Guest outlined pill
+                  
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton(

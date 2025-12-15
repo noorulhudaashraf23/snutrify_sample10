@@ -45,7 +45,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   void _next() {
-    const totalPages = 6; // 0..5
+    const totalPages = 6; 
     if (_currentPage < totalPages - 1) {
       _goToPage(_currentPage + 1);
     }
@@ -128,7 +128,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
               ),
             ),
 
-          // skip
+          
           if (_currentPage < totalPages - 1)
             Positioned(
               top: 50,
