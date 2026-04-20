@@ -1,6 +1,11 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:snutrify/auth/premium_screen.dart';
+import 'package:snutrify/screens/dialog/privacy_policy_screen.dart';
+import 'package:snutrify/screens/dialog/report_bug_screen.dart';
 import '../auth/login_screen.dart';
+
 class SettingsSheet extends StatefulWidget {
   const SettingsSheet({super.key});
 
@@ -24,100 +29,255 @@ class _SettingsSheetState extends State<SettingsSheet> {
 
   bool get _isDark => _appearance == ThemeMode.dark;
 
-  
-
   void _openEditEmailDialog() {
     final controller = TextEditingController(text: _email);
 
-    showDialog(
+    showGeneralDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (_) {
-        return Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+      barrierDismissible: true,
+      barrierLabel: 'Edit Email',
+      barrierColor: Colors.black.withOpacity(0.35),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return SafeArea(
+              child: Stack(
+                children: [
+                  BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    child: Container(color: Colors.transparent),
+                  ),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: Container(
+                          width: double.infinity,
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.12),
+                                blurRadius: 30,
+                                offset: const Offset(0, 14),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 14),
+                                decoration: const BoxDecoration(
+                                  gradient: const LinearGradient(
+                  colors: [_brandTeal, _brandBlue],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(24),
+                                    topRight: Radius.circular(24),
+                                  ),
+                                ),
+                                child: const Center(
+                                  child: Text(
+                                    'Edit Email',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Email Address',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.black54,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF8F8F8),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: const Color(0xFFE0E0E0),
+                                        ),
+                                      ),
+                                      child: TextField(
+                                        controller: controller,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        decoration: const InputDecoration(
+                                          border: InputBorder.none,
+                                          icon: Icon(
+                                            Icons.mail_outline,
+                                            size: 18,
+                                            color: Colors.black45,
+                                          ),
+                                          hintText: 'Enter new email',
+                                          hintStyle: TextStyle(
+                                            fontSize: 14,
+                                            color: Colors.black38,
+                                          ),
+                                        ),
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 12,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFEFF5FF),
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: const Color(0xFFB8D4FF),
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: const Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Important',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: Color(0xFF2F63D7),
+                                            ),
+                                          ),
+                                          SizedBox(height: 4),
+                                          Text(
+                                            "You'll need to verify your new email address. We'll\nsend a verification link to the new email.",
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              height: 1.35,
+                                              color: Color(0xFF2F63D7),
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: SizedBox(
+                                            height: 44,
+                                            child: ElevatedButton(
+                                              onPressed: () =>
+                                                  Navigator.of(context).pop(),
+                                              style: ElevatedButton.styleFrom(
+                                                elevation: 0,
+                                                backgroundColor:
+                                                    const Color(0xFFF1F1F1),
+                                                foregroundColor:
+                                                    Colors.black87,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(14),
+                                                ),
+                                              ),
+                                              child: const Text(
+                                                'Cancel',
+                                                style: TextStyle(fontSize: 13),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+  child: SizedBox(
+    height: 44,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () {
+        setState(() {
+          _email = controller.text.trim();
+        });
+        Navigator.of(context).pop();
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              Color(0xFF00DFA2), // brandTeal
+              Color(0xFF00E5FF), // brandBlue
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Edit Email',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: controller,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    labelText: 'Email Address',
-                    prefixIcon: const Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE9F2FF),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Text(
-                    "Important\nYou'll need to verify your new email address. "
-                    "We'll send a verification link to the new email.",
-                    style: TextStyle(fontSize: 12, color: Colors.black87),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        alignment: Alignment.center,
+        child: const Text(
+          'Save',
+          style: TextStyle(
+            fontSize: 13,
+            color: Colors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    ),
+  ),
+),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        child: const Text('Cancel'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          setState(() {
-                            _email = controller.text.trim();
-                          });
-                          Navigator.of(context).pop();
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _brandTeal,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                        child: const Text(
-                          'Save',
-                          style: TextStyle(color: Colors.white),
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+            child: child,
           ),
         );
       },
@@ -131,7 +291,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
       backgroundColor: Colors.transparent,
       builder: (_) => PremiumBottomSheet(
         onClosedToScan: () {
-          
           setState(() {
             _isPremium = true;
           });
@@ -179,9 +338,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  "If you previously purchased a subscription, you can "
-                  "restore it here. This will check your account for any "
-                  "active purchases.",
+                  "If you previously purchased a subscription, you can restore it here. This will check your account for any active purchases.",
                   style: TextStyle(fontSize: 12, color: Colors.black87),
                   textAlign: TextAlign.center,
                 ),
@@ -281,8 +438,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'You have not purchased a subscription. Explore our premium '
-                  'plans to unlock all features.',
+                  'You have not purchased a subscription. Explore our premium plans to unlock all features.',
                   style: TextStyle(fontSize: 12, color: Colors.black87),
                   textAlign: TextAlign.center,
                 ),
@@ -407,8 +563,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
     );
   }
 
-  // ----------------- BUILD SHEET -----------------
-
   @override
   Widget build(BuildContext context) {
     final isDark = _isDark;
@@ -444,7 +598,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              // Header bar
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
@@ -470,14 +623,12 @@ class _SettingsSheetState extends State<SettingsSheet> {
                   ],
                 ),
               ),
-
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Profile
                       Center(
                         child: Column(
                           children: [
@@ -507,10 +658,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         ),
                       ),
                       const SizedBox(height: 18),
-
                       _sectionTitle('ACCOUNT', secondaryText),
                       const SizedBox(height: 8),
-
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -550,11 +699,9 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         trailingText: '',
                         onTap: _openRestorePurchasesDialog,
                       ),
-
                       const SizedBox(height: 18),
                       _sectionTitle('APP', secondaryText),
                       const SizedBox(height: 8),
-
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -585,7 +732,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         onChanged: (v) =>
                             setState(() => _accentEnabled = v ?? true),
                       ),
-
                       const SizedBox(height: 18),
                       _sectionTitle('SUGGESTIONS', secondaryText),
                       const SizedBox(height: 8),
@@ -621,7 +767,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         onChanged: (v) =>
                             setState(() => _followups = v ?? true),
                       ),
-
                       const SizedBox(height: 18),
                       _sectionTitle('ABOUT', secondaryText),
                       const SizedBox(height: 8),
@@ -632,7 +777,10 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.bug_report_outlined,
                         title: 'Report bug',
                         trailingText: '',
-                        onTap: () {},
+                        onTap: () {
+Navigator.push(context,MaterialPageRoute(builder: (context)=>ReportBugScreen()));
+
+                        },
                       ),
                       const SizedBox(height: 8),
                       _settingsTile(
@@ -662,7 +810,9 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.privacy_tip_outlined,
                         title: 'Privacy Policy',
                         trailingText: '',
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(context,MaterialPageRoute(builder: (context)=>PrivacyPolicyScreen(),),);
+                        },
                       ),
                       const SizedBox(height: 8),
                       _settingsTile(
@@ -674,13 +824,12 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         trailingText: '1.0.0',
                         onTap: () {},
                       ),
-
                       const SizedBox(height: 18),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: () {
-                            Navigator.of(context).pop(); // close settings
+                            Navigator.of(context).pop();
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
                                 builder: (_) => const LoginScreen(),
@@ -802,4 +951,3 @@ class _SettingsSheetState extends State<SettingsSheet> {
     );
   }
 }
-

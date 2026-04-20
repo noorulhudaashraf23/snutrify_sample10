@@ -27,7 +27,7 @@ android {
         // ✅ This must match the Android package name you registered in Firebase
         applicationId = "com.example.snutrifysample"
 
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = 36
 
         versionCode = flutter.versionCode

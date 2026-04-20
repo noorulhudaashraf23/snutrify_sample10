@@ -125,7 +125,7 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
 
-          // ---------- TOP BAR -----------
+        
           Positioned(
             top: 40,
             left: 20,
