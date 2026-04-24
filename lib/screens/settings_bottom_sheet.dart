@@ -2,8 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:snutrify/auth/premium_screen.dart';
+import 'package:snutrify/screens/dialog/app_language_screen.dart';
+import 'package:snutrify/screens/dialog/help_center_screen.dart';
 import 'package:snutrify/screens/dialog/privacy_policy_screen.dart';
 import 'package:snutrify/screens/dialog/report_bug_screen.dart';
+import 'package:snutrify/screens/dialog/terms_of_use_screen.dart';
+
 import '../auth/login_screen.dart';
 
 class SettingsSheet extends StatefulWidget {
@@ -20,14 +24,9 @@ class _SettingsSheetState extends State<SettingsSheet> {
   String _email = 'sarah@example.com';
   bool _isPremium = false;
 
-  ThemeMode _appearance = ThemeMode.light;
-  bool _accentEnabled = true;
-
   bool _autocomplete = true;
   bool _trending = false;
   bool _followups = true;
-
-  bool get _isDark => _appearance == ThemeMode.dark;
 
   void _openEditEmailDialog() {
     final controller = TextEditingController(text: _email);
@@ -39,232 +38,226 @@ class _SettingsSheetState extends State<SettingsSheet> {
       barrierColor: Colors.black.withOpacity(0.35),
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, animation, secondaryAnimation) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return SafeArea(
-              child: Stack(
-                children: [
-                  BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                    child: Container(color: Colors.transparent),
-                  ),
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: Container(
-                          width: double.infinity,
-                          constraints: const BoxConstraints(maxWidth: 360),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(24),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.12),
-                                blurRadius: 30,
-                                offset: const Offset(0, 14),
-                              ),
-                            ],
+        return SafeArea(
+          child: Stack(
+            children: [
+              BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                child: Container(color: Colors.transparent),
+              ),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.12),
+                            blurRadius: 30,
+                            offset: const Offset(0, 14),
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: double.infinity,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                decoration: const BoxDecoration(
-                                  gradient: const LinearGradient(
-                  colors: [_brandTeal, _brandBlue],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                                  borderRadius: BorderRadius.only(
-                                    topLeft: Radius.circular(24),
-                                    topRight: Radius.circular(24),
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Text(
-                                    'Edit Email',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [_brandTeal, _brandBlue],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(24),
+                                topRight: Radius.circular(24),
+                              ),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                'Edit Email',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Email Address',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black54,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF8F8F8),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: const Color(0xFFE0E0E0),
+                                    ),
+                                  ),
+                                  child: TextField(
+                                    controller: controller,
+                                    keyboardType: TextInputType.emailAddress,
+                                    decoration: const InputDecoration(
+                                      border: InputBorder.none,
+                                      icon: Icon(
+                                        Icons.mail_outline,
+                                        size: 18,
+                                        color: Colors.black45,
+                                      ),
+                                      hintText: 'Enter new email',
+                                      hintStyle: TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.black38,
+                                      ),
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEFF5FF),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: const Color(0xFFB8D4FF),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: const Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Important',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF2F63D7),
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        "You'll need to verify your new email address. We'll\nsend a verification link to the new email.",
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          height: 1.35,
+                                          color: Color(0xFF2F63D7),
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Row(
                                   children: [
-                                    const Text(
-                                      'Email Address',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: Colors.black54,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFF8F8F8),
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: const Color(0xFFE0E0E0),
-                                        ),
-                                      ),
-                                      child: TextField(
-                                        controller: controller,
-                                        keyboardType:
-                                            TextInputType.emailAddress,
-                                        decoration: const InputDecoration(
-                                          border: InputBorder.none,
-                                          icon: Icon(
-                                            Icons.mail_outline,
-                                            size: 18,
-                                            color: Colors.black45,
-                                          ),
-                                          hintText: 'Enter new email',
-                                          hintStyle: TextStyle(
-                                            fontSize: 14,
-                                            color: Colors.black38,
-                                          ),
-                                        ),
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          color: Colors.black87,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 14),
-                                    Container(
-                                      width: double.infinity,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 12,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFEFF5FF),
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: const Color(0xFFB8D4FF),
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: const Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Important',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: Color(0xFF2F63D7),
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: 44,
+                                        child: ElevatedButton(
+                                          onPressed: () =>
+                                              Navigator.of(context).pop(),
+                                          style: ElevatedButton.styleFrom(
+                                            elevation: 0,
+                                            backgroundColor:
+                                                const Color(0xFFF1F1F1),
+                                            foregroundColor: Colors.black87,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                             ),
                                           ),
-                                          SizedBox(height: 4),
-                                          Text(
-                                            "You'll need to verify your new email address. We'll\nsend a verification link to the new email.",
-                                            style: TextStyle(
-                                              fontSize: 11.5,
-                                              height: 1.35,
-                                              color: Color(0xFF2F63D7),
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                          child: const Text(
+                                            'Cancel',
+                                            style: TextStyle(fontSize: 13),
                                           ),
-                                        ],
+                                        ),
                                       ),
                                     ),
-                                    const SizedBox(height: 14),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: SizedBox(
-                                            height: 44,
-                                            child: ElevatedButton(
-                                              onPressed: () =>
-                                                  Navigator.of(context).pop(),
-                                              style: ElevatedButton.styleFrom(
-                                                elevation: 0,
-                                                backgroundColor:
-                                                    const Color(0xFFF1F1F1),
-                                                foregroundColor:
-                                                    Colors.black87,
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(14),
-                                                ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: SizedBox(
+                                        height: 44,
+                                        child: InkWell(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          onTap: () {
+                                            setState(() {
+                                              _email = controller.text.trim();
+                                            });
+                                            Navigator.of(context).pop();
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(
+                                                colors: [
+                                                  _brandTeal,
+                                                  _brandBlue,
+                                                ],
+                                                begin: Alignment.topLeft,
+                                                end: Alignment.bottomRight,
                                               ),
-                                              child: const Text(
-                                                'Cancel',
-                                                style: TextStyle(fontSize: 13),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                            alignment: Alignment.center,
+                                            child: const Text(
+                                              'Save',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w500,
                                               ),
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-  child: SizedBox(
-    height: 44,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: () {
-        setState(() {
-          _email = controller.text.trim();
-        });
-        Navigator.of(context).pop();
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [
-              Color(0xFF00DFA2), // brandTeal
-              Color(0xFF00E5FF), // brandBlue
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        alignment: Alignment.center,
-        child: const Text(
-          'Save',
-          style: TextStyle(
-            fontSize: 13,
-            color: Colors.white,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    ),
-  ),
-),
-                                      ],
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
-                ],
+                ),
               ),
-            );
-          },
+            ],
+          ),
         );
       },
       transitionBuilder: (context, animation, secondaryAnimation, child) {
@@ -468,125 +461,18 @@ class _SettingsSheetState extends State<SettingsSheet> {
     );
   }
 
-  void _openAppearanceDialog() {
-    showDialog(
-      context: context,
-      builder: (_) {
-        return Dialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Appearance',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _appearanceOption(
-                  label: 'Light',
-                  icon: Icons.wb_sunny_outlined,
-                  selected: _appearance == ThemeMode.light,
-                  onTap: () {
-                    setState(() => _appearance = ThemeMode.light);
-                    Navigator.of(context).pop();
-                  },
-                ),
-                const SizedBox(height: 8),
-                _appearanceOption(
-                  label: 'Dark',
-                  icon: Icons.nights_stay_outlined,
-                  selected: _appearance == ThemeMode.dark,
-                  onTap: () {
-                    setState(() => _appearance = ThemeMode.dark);
-                    Navigator.of(context).pop();
-                  },
-                ),
-                const SizedBox(height: 8),
-                _appearanceOption(
-                  label: 'System',
-                  icon: Icons.desktop_windows_outlined,
-                  selected: _appearance == ThemeMode.system,
-                  onTap: () {
-                    setState(() => _appearance = ThemeMode.system);
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _appearanceOption({
-    required String label,
-    required IconData icon,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: selected ? const Color(0xFFE6FFF7) : Colors.white,
-          border: Border.all(
-            color: selected ? _brandTeal : Colors.grey.shade300,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(fontSize: 13),
-              ),
-            ),
-            if (selected)
-              const Icon(Icons.check, size: 18, color: _brandTeal),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDark = _isDark;
-    final sheetBg = isDark ? const Color(0xFF101010) : Colors.white;
-    final headerBg = const LinearGradient(
+    const sheetBg = Colors.white;
+    const cardBg = Color(0xFFF7F7F7);
+    const primaryText = Colors.black87;
+    const secondaryText = Colors.black54;
+
+    const headerBg = LinearGradient(
       colors: [_brandTeal, _brandBlue],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     );
-    final cardBg = isDark ? const Color(0xFF1C1C1C) : const Color(0xFFF7F7F7);
-    final primaryText = isDark ? Colors.white : Colors.black87;
-    final secondaryText = isDark ? Colors.white70 : Colors.black54;
-
-    String appearanceLabel;
-    switch (_appearance) {
-      case ThemeMode.dark:
-        appearanceLabel = 'Dark';
-        break;
-      case ThemeMode.system:
-        appearanceLabel = 'System';
-        break;
-      default:
-        appearanceLabel = 'Light';
-    }
 
     return Center(
       child: FractionallySizedBox(
@@ -601,7 +487,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: headerBg,
                 ),
                 child: Row(
@@ -657,9 +543,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
                           ],
                         ),
                       ),
+
                       const SizedBox(height: 18),
                       _sectionTitle('ACCOUNT', secondaryText),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -670,6 +558,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         onTap: _openEditEmailDialog,
                       ),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -680,6 +569,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         onTap: _openPremiumSheet,
                       ),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -690,6 +580,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         onTap: _openPremiumSheet,
                       ),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -699,9 +590,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         trailingText: '',
                         onTap: _openRestorePurchasesDialog,
                       ),
+
                       const SizedBox(height: 18),
                       _sectionTitle('APP', secondaryText),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -709,32 +602,22 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.language_outlined,
                         title: 'App language',
                         trailingText: 'English',
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              opaque: false,
+                              pageBuilder: (_, __, ___) =>
+                                  const AppLanguageScreen(),
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(height: 8),
-                      _settingsTile(
-                        cardBg: cardBg,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                        icon: Icons.brightness_6_outlined,
-                        title: 'Appearance',
-                        trailingText: appearanceLabel,
-                        onTap: _openAppearanceDialog,
-                      ),
-                      const SizedBox(height: 8),
-                      _settingsToggleTile(
-                        cardBg: cardBg,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                        icon: Icons.color_lens_outlined,
-                        title: 'Accent color',
-                        value: _accentEnabled,
-                        onChanged: (v) =>
-                            setState(() => _accentEnabled = v ?? true),
-                      ),
+
                       const SizedBox(height: 18),
                       _sectionTitle('SUGGESTIONS', secondaryText),
                       const SizedBox(height: 8),
+
                       _settingsToggleTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -746,6 +629,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                             setState(() => _autocomplete = v ?? true),
                       ),
                       const SizedBox(height: 8),
+
                       _settingsToggleTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -757,6 +641,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                             setState(() => _trending = v ?? false),
                       ),
                       const SizedBox(height: 8),
+
                       _settingsToggleTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -767,9 +652,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         onChanged: (v) =>
                             setState(() => _followups = v ?? true),
                       ),
+
                       const SizedBox(height: 18),
                       _sectionTitle('ABOUT', secondaryText),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -778,11 +665,18 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         title: 'Report bug',
                         trailingText: '',
                         onTap: () {
-Navigator.push(context,MaterialPageRoute(builder: (context)=>ReportBugScreen()));
-
+                          Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              opaque: false,
+                              pageBuilder: (_, __, ___) =>
+                                  const ReportBugScreen(),
+                            ),
+                          );
                         },
                       ),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -790,9 +684,19 @@ Navigator.push(context,MaterialPageRoute(builder: (context)=>ReportBugScreen()))
                         icon: Icons.help_outline,
                         title: 'Help Center',
                         trailingText: '',
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              opaque: false,
+                              pageBuilder: (_, __, ___) =>
+                                  const HelpCenterScreen(),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -800,9 +704,19 @@ Navigator.push(context,MaterialPageRoute(builder: (context)=>ReportBugScreen()))
                         icon: Icons.description_outlined,
                         title: 'Terms of Use',
                         trailingText: '',
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              opaque: false,
+                              pageBuilder: (_, __, ___) =>
+                                  const TermsOfUseScreen(),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -811,10 +725,18 @@ Navigator.push(context,MaterialPageRoute(builder: (context)=>ReportBugScreen()))
                         title: 'Privacy Policy',
                         trailingText: '',
                         onTap: () {
-                          Navigator.push(context,MaterialPageRoute(builder: (context)=>PrivacyPolicyScreen(),),);
+                          Navigator.push(
+                            context,
+                            PageRouteBuilder(
+                              opaque: false,
+                              pageBuilder: (_, __, ___) =>
+                                  const PrivacyPolicyScreen(),
+                            ),
+                          );
                         },
                       ),
                       const SizedBox(height: 8),
+
                       _settingsTile(
                         cardBg: cardBg,
                         primaryText: primaryText,
@@ -824,7 +746,9 @@ Navigator.push(context,MaterialPageRoute(builder: (context)=>ReportBugScreen()))
                         trailingText: '1.0.0',
                         onTap: () {},
                       ),
+
                       const SizedBox(height: 18),
+
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
@@ -903,10 +827,12 @@ Navigator.push(context,MaterialPageRoute(builder: (context)=>ReportBugScreen()))
               ),
             ),
             if (trailingText.isNotEmpty)
-              Text(
-                trailingText,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: secondaryText),
+              Flexible(
+                child: Text(
+                  trailingText,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: secondaryText),
+                ),
               ),
             const SizedBox(width: 6),
             const Icon(Icons.chevron_right, size: 18),

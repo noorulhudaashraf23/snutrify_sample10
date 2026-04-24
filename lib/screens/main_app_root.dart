@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+
 import 'home_screen.dart';
 import 'scan_screen.dart';
 import 'chat_screen.dart';
 
 class MainAppRoot extends StatefulWidget {
-  
   final int selectedIndex;
 
   const MainAppRoot({
@@ -18,41 +18,42 @@ class MainAppRoot extends StatefulWidget {
 
 class _MainAppRootState extends State<MainAppRoot> {
   late int _index;
-
-  final List<Widget> _pages = const [
-  
-    
-      HomeScreen(),
-       ScanScreen(),
-    ChatScreen(),
-  ];
+  late final List<Widget> _pages;
 
   static const Color _primary = Color(0xFF00DFA2);
 
   @override
   void initState() {
     super.initState();
-    _index = widget.selectedIndex; 
+    _index = widget.selectedIndex;
+
+    _pages = [
+      HomeScreen(
+        onScanTap: () {
+          setState(() => _index = 1);
+        },
+      ),
+      const ScanScreen(),
+      const ChatScreen(),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
+      extendBody: true,
       body: IndexedStack(
         index: _index,
         children: _pages,
       ),
-
-      
       bottomNavigationBar: SizedBox(
         height: 80,
         child: Stack(
           alignment: Alignment.bottomCenter,
           children: [
-            
             Positioned.fill(
-              top: 20, 
+              top: 20,
               child: Container(
                 decoration: const BoxDecoration(
                   color: Colors.white,
@@ -68,19 +69,24 @@ class _MainAppRootState extends State<MainAppRoot> {
                     ),
                   ],
                 ),
-                padding:
-                    const EdgeInsets.only(left: 40, right: 40, bottom: 10),
+                padding: const EdgeInsets.only(
+                  left: 40,
+                  right: 40,
+                  bottom: 10,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     _bottomItem(
-                      icon: Icons.home,
+                      icon: Icons.home_outlined,
+                      activeIcon: Icons.home,
                       label: 'Home',
                       pageIndex: 0,
                     ),
-                    const SizedBox(width: 60), 
+                    const SizedBox(width: 60),
                     _bottomItem(
                       icon: Icons.chat_bubble_outline,
+                      activeIcon: Icons.chat_bubble,
                       label: 'Chat',
                       pageIndex: 2,
                     ),
@@ -88,8 +94,6 @@ class _MainAppRootState extends State<MainAppRoot> {
                 ),
               ),
             ),
-
-            
             Positioned(
               top: 0,
               child: GestureDetector(
@@ -114,8 +118,12 @@ class _MainAppRootState extends State<MainAppRoot> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
+                    border: Border.all(
+                      color: Colors.white,
+                      width: 4,
+                    ),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.center_focus_strong,
                     size: 30,
                     color: Colors.white,
@@ -129,9 +137,9 @@ class _MainAppRootState extends State<MainAppRoot> {
     );
   }
 
-  
   Widget _bottomItem({
     required IconData icon,
+    required IconData activeIcon,
     required String label,
     required int pageIndex,
   }) {
@@ -139,24 +147,28 @@ class _MainAppRootState extends State<MainAppRoot> {
 
     return GestureDetector(
       onTap: () => setState(() => _index = pageIndex),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            icon,
-            size: 24,
-            color: isSelected ? _primary : Colors.grey,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
+      child: SizedBox(
+        width: 70,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              isSelected ? activeIcon : icon,
+              size: 24,
               color: isSelected ? _primary : Colors.grey,
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected ? _primary : Colors.grey,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

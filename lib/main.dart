@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:snutrify/screens/meal_plans_screen.dart';
 import 'firebase_options.dart';
 
 import 'screens/onboarding_flow.dart';
@@ -30,7 +31,7 @@ class SnutrifyApp extends StatelessWidget {
         ),
         fontFamily: 'Roboto',
       ),
-      home: const OnboardingFlow(),
+      home: const MealPlansScreen(),
     );
   }
 }

@@ -8,21 +8,29 @@ import 'package:snutrify/screens/settings_bottom_sheet.dart';
 import 'package:snutrify/screens/edit_profile_screen.dart';
 import 'package:snutrify/models/profile_data.dart';
 
+import 'manual_nutrition_calculator_screen.dart';
+import 'meal_plans_screen.dart';
+
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onScanTap;
+
+  const HomeScreen({
+    super.key,
+    this.onScanTap,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String _userName = 'Guest';
+  String _userName = 'Sarah Johnson';
+  String _email = 'sarah@example.com';
   String? _photoUrl;
   bool _loadingProfile = false;
 
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileSub;
 
-  
   static const List<String> _activityOptions = [
     'Sedentary (little or no exercise)',
     'Lightly active (1–3 days/week)',
@@ -63,13 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _listenUserHeader() {
     final user = FirebaseAuth.instance.currentUser;
 
-    if (user == null) {
-      setState(() {
-        _userName = 'Guest';
-        _photoUrl = null;
-      });
-      return;
-    }
+    if (user == null) return;
 
     _profileSub?.cancel();
     _profileSub = FirebaseFirestore.instance
@@ -78,41 +80,31 @@ class _HomeScreenState extends State<HomeScreen> {
         .snapshots()
         .listen((doc) {
       final data = doc.data() ?? {};
+
       final nameRaw =
           (data['displayName'] ?? data['name'] ?? user.displayName ?? '')
               .toString()
               .trim();
+
       final emailRaw = (data['email'] ?? user.email ?? '').toString().trim();
+
       final photoRaw =
           (data['photoUrl'] ?? user.photoURL ?? '').toString().trim();
 
-      String computedName;
-      if (nameRaw.isNotEmpty) {
-        computedName = nameRaw;
-      } else if (emailRaw.contains('@')) {
-        computedName = emailRaw.split('@').first;
-      } else {
-        computedName = 'User';
-      }
-
       if (!mounted) return;
+
       setState(() {
-        _userName = computedName;
+        if (nameRaw.isNotEmpty) {
+          _userName = nameRaw;
+        } else if (emailRaw.contains('@')) {
+          _userName = emailRaw.split('@').first;
+        }
+
+        if (emailRaw.isNotEmpty) {
+          _email = emailRaw;
+        }
+
         _photoUrl = photoRaw.isEmpty ? null : photoRaw;
-      });
-    }, onError: (_) {
-      
-
-
-
-
-      final name = (user.displayName ?? '').trim();
-      final email = (user.email ?? '').trim();
-      if (!mounted) return;
-      setState(() {
-        _userName =
-            name.isNotEmpty ? name : (email.contains('@') ? email.split('@').first : 'User');
-        _photoUrl = user.photoURL;
       });
     });
   }
@@ -131,6 +123,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _HomeSidePanel(
                 onViewSettings: _openSettingsSheet,
                 userName: _userName,
+                email: _email,
+                photoUrl: _photoUrl,
               ),
             ),
           ),
@@ -141,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openSettingsSheet() {
     Navigator.pop(context);
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -149,12 +144,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  
   String _normalize(String value, List<String> options, String fallback) {
     final v = value.trim();
-    if (options.contains(v)) return v;
 
-    
+    if (options.contains(v)) return v;
     if (v == 'Lightly Active') return 'Lightly active (1–3 days/week)';
     if (v == 'Moderately Active') return 'Moderately active (3-5 days/week)';
     if (v == 'Very Active') return 'Very active (6–7 days/week)';
@@ -193,61 +186,44 @@ class _HomeScreenState extends State<HomeScreen> {
       final initialEmail =
           (data['email'] ?? user.email ?? '').toString().trim();
 
-      final gender = (profileMap['gender'] ?? 'Other').toString();
-
-      final age = profileMap['age'] is int
-          ? profileMap['age'] as int
-          : int.tryParse('${profileMap['age'] ?? ''}');
-
-      final weight = (profileMap['weight'] as num?)?.toDouble() ??
-          double.tryParse('${profileMap['weight'] ?? ''}');
-
-      final height = profileMap['height'] is int
-          ? profileMap['height'] as int
-          : int.tryParse('${profileMap['height'] ?? ''}');
-
-      final activity = _normalize(
-        (profileMap['activityLevel'] ?? '').toString(),
-        _activityOptions,
-        _activityOptions[2],
-      );
-
-      final goal = _normalize(
-        (profileMap['goal'] ?? '').toString(),
-        _goalOptions,
-        'Maintain',
-      );
-
-      final diet = _normalize(
-        (profileMap['dietType'] ?? '').toString(),
-        _dietOptions,
-        'Balanced',
-      );
-
-      final allergies = (profileMap['allergies'] is List)
-          ? List<String>.from(
-              (profileMap['allergies'] as List).map((e) => e.toString()),
-            )
-          : <String>[];
-
-      final disliked = (profileMap['dislikedFoods'] is List)
-          ? List<String>.from(
-              (profileMap['dislikedFoods'] as List).map((e) => e.toString()),
-            )
-          : <String>[];
-
       final initial = ProfileData(
         fullName: initialName.isEmpty ? _userName : initialName,
-        email: initialEmail,
-        gender: gender,
-        age: age,
-        weightKg: weight,
-        heightCm: height,
-        activityLevel: activity,
-        goal: goal,
-        dietType: diet,
-        allergies: allergies,
-        dislikedFoods: disliked,
+        email: initialEmail.isEmpty ? _email : initialEmail,
+        gender: (profileMap['gender'] ?? 'Other').toString(),
+        age: profileMap['age'] is int
+            ? profileMap['age'] as int
+            : int.tryParse('${profileMap['age'] ?? ''}'),
+        weightKg: (profileMap['weight'] as num?)?.toDouble() ??
+            double.tryParse('${profileMap['weight'] ?? ''}'),
+        heightCm: profileMap['height'] is int
+            ? profileMap['height'] as int
+            : int.tryParse('${profileMap['height'] ?? ''}'),
+        activityLevel: _normalize(
+          (profileMap['activityLevel'] ?? '').toString(),
+          _activityOptions,
+          _activityOptions[2],
+        ),
+        goal: _normalize(
+          (profileMap['goal'] ?? '').toString(),
+          _goalOptions,
+          'Maintain',
+        ),
+        dietType: _normalize(
+          (profileMap['dietType'] ?? '').toString(),
+          _dietOptions,
+          'Balanced',
+        ),
+        allergies: (profileMap['allergies'] is List)
+            ? List<String>.from(
+                (profileMap['allergies'] as List).map((e) => e.toString()),
+              )
+            : <String>[],
+        dislikedFoods: (profileMap['dislikedFoods'] is List)
+            ? List<String>.from(
+                (profileMap['dislikedFoods'] as List)
+                    .map((e) => e.toString()),
+              )
+            : <String>[],
         profileImageFile: null,
       );
 
@@ -261,7 +237,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
       if (updated != null) {
-      
         await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
           {
             'displayName': updated.fullName.trim(),
@@ -282,10 +257,10 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           SetOptions(merge: true),
         );
-        
       }
     } catch (e) {
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to open profile: $e')),
       );
@@ -304,7 +279,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            
             Container(
               margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
@@ -345,7 +319,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-
                       Expanded(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -369,8 +342,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-
-                      
                       InkWell(
                         borderRadius: BorderRadius.circular(999),
                         onTap: _loadingProfile ? null : _openEditProfile,
@@ -380,11 +351,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             CircleAvatar(
                               radius: 18,
                               backgroundColor: Colors.white.withOpacity(0.25),
-                              backgroundImage: (_photoUrl != null && _photoUrl!.isNotEmpty)
-                                  ? NetworkImage(_photoUrl!)
-                                  : const AssetImage(
-                                      'lib/assets/images/profile_image.jpg',
-                                    ) as ImageProvider,
+                              backgroundImage:
+                                  (_photoUrl != null && _photoUrl!.isNotEmpty)
+                                      ? NetworkImage(_photoUrl!)
+                                      : const AssetImage(
+                                          'lib/assets/images/profile_image.jpg',
+                                        ) as ImageProvider,
                             ),
                             if (_loadingProfile)
                               const SizedBox(
@@ -403,9 +375,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-
-                  Row(
-                    children: const [
+                  const Row(
+                    children: [
                       Expanded(
                         child: _StatCard(
                           icon: Icons.local_fire_department_outlined,
@@ -428,8 +399,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: const [
+                  const Row(
+                    children: [
                       Expanded(
                         child: _StatCard(
                           icon: Icons.grain_outlined,
@@ -455,7 +426,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-          
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -467,7 +437,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(22),
                         image: const DecorationImage(
-                          image: AssetImage('lib/assets/images/home_image.jpg'),
+                          image: NetworkImage(
+                            'https://images.unsplash.com/photo-1490645935967-10de6ba17061',
+                          ),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -498,38 +470,76 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 18),
                     const Text(
                       'Quick Actions',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     Row(
-                      children: const [
-                        _QuickActionButton(icon: Icons.center_focus_strong, label: 'Scan\nFood'),
-                        SizedBox(width: 10),
-                        _QuickActionButton(icon: Icons.add, label: 'Add\nMeal'),
-                        SizedBox(width: 10),
-                        _QuickActionButton(icon: Icons.view_week_outlined, label: 'View\nPlans'),
+                      children: [
+                        _QuickActionButton(
+                          icon: Icons.center_focus_strong,
+                          label: 'Scan\nFood',
+                          onTap: widget.onScanTap,
+                        ),
+                        const SizedBox(width: 10),
+                        _QuickActionButton(
+                          icon: Icons.add,
+                          label: 'Add\nMeal',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const ManualNutritionCalculatorScreen(),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        _QuickActionButton(
+                          icon: Icons.view_week_outlined,
+                          label: 'View\nPlans',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const MealPlansScreen(),
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
                     const SizedBox(height: 24),
                     const Text(
                       'AI Meal Suggestions',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const _PremiumCardRow(
                       title: 'Unlock AI Meal Suggestions',
-                      subtitle: 'Get personalized meal recommendations tailored to your goals',
+                      subtitle:
+                          'Get personalized meal recommendations tailored to your goals',
                       buttonText: 'Upgrade to Premium',
                     ),
                     const SizedBox(height: 20),
                     const Text(
                       'Weekly Analytics',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const _PremiumCardRow(
                       title: 'Unlock Weekly Analytics',
-                      subtitle: 'Track your progress with detailed charts and insights',
+                      subtitle:
+                          'Track your progress with detailed charts and insights',
                       buttonText: 'Upgrade for \$3',
                     ),
                   ],
@@ -543,14 +553,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-
 class _HomeSidePanel extends StatelessWidget {
   final VoidCallback onViewSettings;
   final String userName;
+  final String email;
+  final String? photoUrl;
 
   const _HomeSidePanel({
     required this.onViewSettings,
     required this.userName,
+    required this.email,
+    required this.photoUrl,
   });
 
   @override
@@ -565,106 +578,195 @@ class _HomeSidePanel extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-              decoration: BoxDecoration(color: Colors.grey.shade100),
+              height: 54,
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey.shade200),
+                ),
+              ),
               child: Row(
                 children: [
                   Container(
-                    width: 30,
-                    height: 30,
+                    width: 28,
+                    height: 28,
                     decoration: const BoxDecoration(
                       color: brandTeal,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.bolt_rounded, color: Colors.white),
+                    child: const Icon(
+                      Icons.eco,
+                      color: Colors.white,
+                      size: 17,
+                    ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   const Text(
                     'Snutrify',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                children: [
-                  const Text(
-                    'Chat History',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 12),
-                  const _ChatHistoryItem(title: 'How many calories in biryani?', subtitle: 'Today'),
-                  const _ChatHistoryItem(title: 'Best protein sources for vegans', subtitle: 'Yesterday'),
-                  Divider(color: Colors.grey.shade300),
-                  const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: brandTeal,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(22),
-                      onTap: onViewSettings,
-                      child: Row(
-                        children: [
-                          const CircleAvatar(
-                            radius: 16,
-                            backgroundImage: AssetImage('lib/assets/images/profile_image.jpg'),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              userName,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          const Text(
-                            'View Settings',
-                            style: TextStyle(color: Colors.white, fontSize: 12),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.chevron_right, color: Colors.white, size: 18),
-                        ],
+                  InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 18,
+                        color: Colors.black87,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
+
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.history,
+                            size: 15,
+                            color: Colors.black54,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Meal History',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black87,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 26,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8F8F8),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Column(
+                        children: [
+                          Icon(
+                            Icons.camera_alt_outlined,
+                            size: 34,
+                            color: Colors.black26,
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'No meals scanned yet',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black54,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Start scanning food to build your history',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: Colors.black38,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: onViewSettings,
+                      child: Container(
+                        height: 58,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF00DFA2), Color(0xFF00E5FF)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundImage:
+                                  (photoUrl != null && photoUrl!.isNotEmpty)
+                                      ? NetworkImage(photoUrl!)
+                                      : const AssetImage(
+                                          'lib/assets/images/profile_image.jpg',
+                                        ) as ImageProvider,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    userName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  const Text(
+                                    'View Settings',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.chevron_right,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-
-
-class _ChatHistoryItem extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _ChatHistoryItem({required this.title, required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      dense: true,
-      leading: const Icon(Icons.radio_button_unchecked, color: Colors.black45, size: 16),
-      title: Text(title, style: const TextStyle(fontSize: 13, color: Colors.black87)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black54)),
     );
   }
 }
@@ -704,10 +806,19 @@ class _StatCard extends StatelessWidget {
         children: [
           Icon(icon, color: iconColor, size: 20),
           const SizedBox(height: 6),
-          Text(title, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-          Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black45)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 11, color: Colors.black45),
+          ),
         ],
       ),
     );
@@ -717,27 +828,39 @@ class _StatCard extends StatelessWidget {
 class _QuickActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
+  final VoidCallback? onTap;
 
-  const _QuickActionButton({required this.icon, required this.label});
+  const _QuickActionButton({
+    required this.icon,
+    required this.label,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     const brandTeal = Color(0xFF00DFA2);
 
     return Expanded(
-      child: Container(
-        height: 84,
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3FFFB),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: brandTeal, size: 24),
-            const SizedBox(height: 6),
-            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
-          ],
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 84,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3FFFB),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: brandTeal, size: 24),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -775,17 +898,26 @@ class _PremiumCardRow extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.lock_outline, size: 18, color: brandTeal),
               SizedBox(width: 8),
-              Text('Premium', style: TextStyle(fontSize: 11, color: Colors.black54)),
+              Text(
+                'Premium',
+                style: TextStyle(fontSize: 11, color: Colors.black54),
+              ),
             ],
           ),
           const SizedBox(height: 8),
-          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
           const SizedBox(height: 10),
           Align(
             alignment: Alignment.centerRight,
@@ -793,10 +925,18 @@ class _PremiumCardRow extends StatelessWidget {
               onPressed: () {},
               style: ElevatedButton.styleFrom(
                 backgroundColor: brandTeal,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
               ),
-              child: Text(buttonText, style: const TextStyle(color: Colors.white, fontSize: 12)),
+              child: Text(
+                buttonText,
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
             ),
           ),
         ],

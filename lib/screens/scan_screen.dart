@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'food_detected_screen.dart';
+import 'settings_bottom_sheet.dart';
 
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
@@ -15,8 +16,10 @@ class ScanScreen extends StatefulWidget {
 
 class _ScanScreenState extends State<ScanScreen> {
   CameraController? _cameraController;
+
   bool _isCameraReady = false;
   bool _isTakingPicture = false;
+  bool _isFlashOn = false;
 
   @override
   void initState() {
@@ -27,7 +30,11 @@ class _ScanScreenState extends State<ScanScreen> {
   Future<void> _initCamera() async {
     try {
       final cameras = await availableCameras();
-      if (cameras.isEmpty) return;
+
+      if (cameras.isEmpty) {
+        debugPrint('No camera found');
+        return;
+      }
 
       _cameraController = CameraController(
         cameras.first,
@@ -38,6 +45,7 @@ class _ScanScreenState extends State<ScanScreen> {
       await _cameraController!.initialize();
 
       if (!mounted) return;
+
       setState(() {
         _isCameraReady = true;
       });
@@ -52,44 +60,131 @@ class _ScanScreenState extends State<ScanScreen> {
     super.dispose();
   }
 
+  void _openSideDashboard() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) {
+        return SafeArea(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: 0.82,
+              child: _ScanSidePanel(
+                onViewSettings: _openSettingsSheet,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openSettingsSheet() {
+    Navigator.pop(context);
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => const SettingsSheet(),
+    );
+  }
+
+  Future<void> _toggleFlash() async {
+    if (_cameraController == null ||
+        !_cameraController!.value.isInitialized) {
+      return;
+    }
+
+    try {
+      _isFlashOn = !_isFlashOn;
+
+      await _cameraController!.setFlashMode(
+        _isFlashOn ? FlashMode.torch : FlashMode.off,
+      );
+
+      if (mounted) {
+        setState(() {});
+      }
+    } catch (e) {
+      debugPrint('Flash error: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Flash is not available on this device'),
+        ),
+      );
+    }
+  }
 
   Future<void> _pickFromGallery() async {
     final picker = ImagePicker();
-    final XFile? file =
-        await picker.pickImage(source: ImageSource.gallery, imageQuality: 85);
+
+    final XFile? file = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+    );
 
     if (file == null) return;
 
     _openResultScreen(File(file.path));
   }
 
- 
   Future<void> _captureAndScan() async {
     if (_cameraController == null || !_cameraController!.value.isInitialized) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Camera is not ready yet')),
+      );
       return;
     }
 
     if (_isTakingPicture) return;
-    setState(() => _isTakingPicture = true);
+
+    setState(() {
+      _isTakingPicture = true;
+    });
 
     try {
       final XFile file = await _cameraController!.takePicture();
+
+      if (!mounted) return;
+
       _openResultScreen(File(file.path));
     } catch (e) {
       debugPrint('Capture error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not capture image')),
+      );
     } finally {
       if (mounted) {
-        setState(() => _isTakingPicture = false);
+        setState(() {
+          _isTakingPicture = false;
+        });
       }
     }
   }
-
 
   void _openResultScreen(File imageFile) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FoodDetectedScreen(imageFile: imageFile),
+        builder: (_) => FoodDetectedScreen(
+          imageFile: imageFile,
+
+          // Demo data for now.
+          // Later replace this with TensorFlow Lite + Nutritionix result.
+          detectedLabel: 'Detected Food',
+          confidence: 0.90,
+          calories: 480,
+          protein: 26,
+          carbs: 45,
+          fats: 18,
+          allergyWarnings: const [],
+        ),
       ),
     );
   }
@@ -98,14 +193,14 @@ class _ScanScreenState extends State<ScanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
+      extendBody: true,
       body: Stack(
         alignment: Alignment.center,
         children: [
-         
           Positioned.fill(
             child: _isCameraReady && _cameraController != null
                 ? CameraPreview(_cameraController!)
-                : Container(color: Colors.black),
+                : Container(color: const Color(0xFF151515)),
           ),
 
           Positioned.fill(
@@ -125,126 +220,177 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
 
-        
           Positioned(
-            top: 40,
-            left: 20,
-            right: 20,
+            top: 16,
+            left: 18,
+            right: 18,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
-                  children: const [
-                    Icon(Icons.menu, color: Colors.white, size: 26),
-                    SizedBox(width: 10),
-                    Text(
-                      "Snutrify",
+                  children: [
+                    _topCircleIcon(
+                      icon: Icons.menu,
+                      onTap: _openSideDashboard,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Snutrify',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
                 ),
                 Row(
-                  children: const [
-                    Icon(Icons.auto_awesome, color: Colors.orange, size: 26),
-                    SizedBox(width: 16),
-                    Icon(Icons.brightness_5, color: Colors.white, size: 26),
-                    SizedBox(width: 16),
-                    Icon(Icons.flash_on, color: Colors.white, size: 26),
+                  children: [
+                    _topCircleIcon(
+                      icon: Icons.auto_awesome,
+                      color: Colors.orange,
+                      onTap: () {},
+                    ),
+                    const SizedBox(width: 10),
+                    _topCircleIcon(
+                      icon: Icons.info_outline,
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Position your meal inside the frame and tap scan.',
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 10),
+                    _topCircleIcon(
+                      icon: _isFlashOn ? Icons.flash_on : Icons.flash_off,
+                      color: _isFlashOn ? Colors.yellow : Colors.white,
+                      onTap: _toggleFlash,
+                    ),
                   ],
                 ),
               ],
             ),
           ),
 
-        
           Positioned(
-            top: 140,
-            child: Column(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.7),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Text(
-                    "Position your food within the frame\nAI will detect and analyze nutrition instantly",
+            top: 185,
+            left: 40,
+            right: 40,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 12,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.78),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Column(
+                children: [
+                  Text(
+                    'Position your food within the frame',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontSize: 12),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  width: 280,
-                  height: 280,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: Colors.white54,
-                      width: 2,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: 5),
+                  Text(
+                    'AI will detect and analyze nutrition instantly',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
 
-          
           Positioned(
-            bottom: 180,
-            child: Column(
-              children: [
-                GestureDetector(
-                  onTap: _pickFromGallery,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.85),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      children: const [
-                        Icon(Icons.image, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text(
-                          "Gallery",
-                          style: TextStyle(color: Colors.white),
-                        ),
-                      ],
-                    ),
-                  ),
+            top: 210,
+            child: Container(
+              width: 280,
+              height: 280,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: const Color(0xFF00DFA2),
+                  width: 2,
                 ),
-                const SizedBox(height: 20),
-                const Text(
-                  "Use the scan button below to capture food or upload from gallery",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-              ],
+              ),
             ),
           ),
 
-       
           Positioned(
-            bottom: 40,
+            bottom: 132,
+            child: GestureDetector(
+              onTap: _pickFromGallery,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.16),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.image_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Gallery',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 96,
+            left: 32,
+            right: 32,
+            child: const Text(
+              'Use the scan button below to capture food or upload\nfrom gallery',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 11,
+                height: 1.35,
+              ),
+            ),
+          ),
+
+          Positioned(
+            bottom: 34,
             child: GestureDetector(
               onTap: _captureAndScan,
               child: Container(
-                width: 70,
-                height: 70,
+                width: 66,
+                height: 66,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF00DFA2).withOpacity(0.5),
+                      color: const Color(0xFF00DFA2).withOpacity(0.45),
                       blurRadius: 22,
                       spreadRadius: 6,
                     ),
@@ -255,6 +401,10 @@ class _ScanScreenState extends State<ScanScreen> {
                       Color(0xFF00E5FF),
                     ],
                   ),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.65),
+                    width: 4,
+                  ),
                 ),
                 child: Center(
                   child: _isTakingPicture
@@ -263,20 +413,257 @@ class _ScanScreenState extends State<ScanScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : const Icon(
                           Icons.center_focus_strong,
                           color: Colors.white,
-                          size: 32,
+                          size: 30,
                         ),
                 ),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _topCircleIcon({
+    required IconData icon,
+    required VoidCallback onTap,
+    Color color = Colors.white,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(99),
+      onTap: onTap,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.48),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          icon,
+          color: color,
+          size: 18,
+        ),
+      ),
+    );
+  }
+}
+
+class _ScanSidePanel extends StatelessWidget {
+  final VoidCallback onViewSettings;
+
+  const _ScanSidePanel({
+    required this.onViewSettings,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const brandTeal = Color(0xFF00DFA2);
+
+    return Material(
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        color: Colors.white,
+        child: Column(
+          children: [
+            Container(
+              height: 54,
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey.shade200),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: const BoxDecoration(
+                      color: brandTeal,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.eco,
+                      color: Colors.white,
+                      size: 17,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Snutrify',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Spacer(),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        size: 18,
+                        color: Colors.black87,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+                child: Column(
+                  children: [
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.history,
+                            size: 15,
+                            color: Colors.black54,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Meal History',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black87,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 26,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8F8F8),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Column(
+                        children: [
+                          Icon(
+                            Icons.camera_alt_outlined,
+                            size: 34,
+                            color: Colors.black26,
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'No meals scanned yet',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.black54,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Start scanning food to build your history',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: Colors.black38,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const Spacer(),
+
+                    InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: onViewSettings,
+                      child: Container(
+                        height: 58,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [
+                              Color(0xFF00DFA2),
+                              Color(0xFF00E5FF),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundImage: AssetImage(
+                                'lib/assets/images/profile_image.jpg',
+                              ),
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Sarah Johnson',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'View Settings',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -35,40 +35,37 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
 
   void _submitBug() {
     Navigator.pop(context);
-
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Bug report submitted'),
-      ),
+      const SnackBar(content: Text('Bug report submitted')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.28),
+      backgroundColor: Colors.black.withOpacity(0.35),
       body: Stack(
         children: [
           BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+            filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
             child: Container(color: Colors.transparent),
           ),
+
           SafeArea(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 22),
                 child: Container(
                   width: double.infinity,
                   constraints: const BoxConstraints(
-                    maxWidth: 360,
-                    maxHeight: 620,
+                    maxWidth: 390,
                   ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.12),
+                        color: Colors.black.withOpacity(0.15),
                         blurRadius: 28,
                         offset: const Offset(0, 12),
                       ),
@@ -79,7 +76,7 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                     children: [
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 15),
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
@@ -100,254 +97,219 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 15,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                       ),
-                      Flexible(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(horizontal: 10),
-                                  child: Text(
-                                    'Help us improve Snutrify by reporting issues you encounter',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.black54,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 14),
 
-                              const Text(
-                                'Category',
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Center(
+                              child: Text(
+                                'Help us improve Snutrify by reporting issues you\nencounter',
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black54,
+                                  height: 1.35,
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF9F9F9),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: const Color(0xFFE0E0E0),
-                                  ),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: _selectedCategory,
-                                    isExpanded: true,
-                                    icon: const Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      color: Colors.black87,
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.black87,
-                                    ),
-                                    items: _categories.map((category) {
-                                      return DropdownMenuItem<String>(
-                                        value: category,
-                                        child: Text(category),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      if (value == null) return;
-                                      setState(() {
-                                        _selectedCategory = value;
-                                      });
-                                    },
-                                  ),
-                                ),
-                              ),
+                            ),
 
-                              const SizedBox(height: 14),
-                              const Text(
-                                'Issue Title',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF9F9F9),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: const Color(0xFFE0E0E0),
-                                  ),
-                                ),
-                                child: TextField(
-                                  controller: _titleController,
-                                  decoration: const InputDecoration(
-                                    hintText: 'Brief description of the issue',
-                                    hintStyle: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.black38,
-                                    ),
-                                    contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 14,
-                                    ),
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                  ),
-                                ),
-                              ),
+                            const SizedBox(height: 16),
 
-                              const SizedBox(height: 14),
-                              const Text(
-                                'Description',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w500,
+                            const _FieldLabel('Category'),
+                            const SizedBox(height: 7),
+                            Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                              decoration: _inputDecoration(),
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton<String>(
+                                  value: _selectedCategory,
+                                  isExpanded: true,
+                                  icon: const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    color: Colors.black,
+                                    size: 24,
+                                  ),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black87,
+                                  ),
+                                  items: _categories.map((category) {
+                                    return DropdownMenuItem<String>(
+                                      value: category,
+                                      child: Text(category),
+                                    );
+                                  }).toList(),
+                                  onChanged: (value) {
+                                    if (value == null) return;
+                                    setState(() => _selectedCategory = value);
+                                  },
                                 ),
                               ),
-                              const SizedBox(height: 8),
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF9F9F9),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: const Color(0xFFE0E0E0),
-                                  ),
-                                ),
-                                child: TextField(
-                                  controller: _descriptionController,
-                                  minLines: 5,
-                                  maxLines: 7,
-                                  decoration: const InputDecoration(
-                                    hintText:
-                                        'Please describe the bug in detail. Include steps to reproduce if possible.',
-                                    hintStyle: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.black38,
-                                      height: 1.4,
-                                    ),
-                                    contentPadding: EdgeInsets.all(14),
-                                    border: InputBorder.none,
-                                  ),
-                                ),
-                              ),
+                            ),
 
-                              const SizedBox(height: 16),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFEFF5FF),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: const Color(0xFFB8D4FF),
+                            const SizedBox(height: 13),
+
+                            const _FieldLabel('Issue Title'),
+                            const SizedBox(height: 7),
+                            Container(
+                              height: 44,
+                              decoration: _inputDecoration(),
+                              child: TextField(
+                                controller: _titleController,
+                                decoration: const InputDecoration(
+                                  hintText: 'Brief description of the issue',
+                                  hintStyle: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black38,
                                   ),
-                                ),
-                                child: const Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Thank you!',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF2F63D7),
-                                      ),
-                                    ),
-                                    SizedBox(height: 4),
-                                    Text(
-                                      'Your feedback helps us create a better experience for everyone.',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        height: 1.35,
-                                        color: Color(0xFF2F63D7),
-                                      ),
-                                    ),
-                                  ],
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 13,
+                                  ),
+                                  border: InputBorder.none,
                                 ),
                               ),
+                            ),
 
-                              const SizedBox(height: 16),
-                              Row(
+                            const SizedBox(height: 13),
+
+                            const _FieldLabel('Description'),
+                            const SizedBox(height: 7),
+                            Container(
+                              height: 122,
+                              decoration: _inputDecoration(),
+                              child: TextField(
+                                controller: _descriptionController,
+                                minLines: 5,
+                                maxLines: 5,
+                                decoration: const InputDecoration(
+                                  hintText:
+                                      'Please describe the bug in detail. Include steps\nto reproduce if possible.',
+                                  hintStyle: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black38,
+                                    height: 1.35,
+                                  ),
+                                  contentPadding: EdgeInsets.all(14),
+                                  border: InputBorder.none,
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF5FF),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: const Color(0xFFB8D4FF),
+                                  width: 1,
+                                ),
+                              ),
+                              child: const Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(
-                                    child: SizedBox(
-                                      height: 44,
-                                      child: ElevatedButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        style: ElevatedButton.styleFrom(
-                                          elevation: 0,
-                                          backgroundColor: const Color(0xFFF1F1F1),
-                                          foregroundColor: Colors.black87,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(14),
-                                          ),
-                                        ),
-                                        child: const Text(
-                                          'Cancel',
-                                          style: TextStyle(fontSize: 13),
-                                        ),
-                                      ),
+                                  Text(
+                                    'Thank you!',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF2F63D7),
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: SizedBox(
-                                      height: 44,
-                                      child: Material(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(14),
-                                        child: InkWell(
-                                          borderRadius: BorderRadius.circular(14),
-                                          onTap: _submitBug,
-                                          child: Ink(
-                                            decoration: BoxDecoration(
-                                              gradient: const LinearGradient(
-                                                colors: [
-                                                  ReportBugScreen.brandTeal,
-                                                  ReportBugScreen.brandBlue,
-                                                ],
-                                                begin: Alignment.topLeft,
-                                                end: Alignment.bottomRight,
-                                              ),
-                                              borderRadius:
-                                                  BorderRadius.circular(14),
-                                            ),
-                                            child: const Center(
-                                              child: Text(
-                                                'Submit',
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    'Your feedback helps us create a better experience for\neveryone.',
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      height: 1.3,
+                                      color: Color(0xFF2F63D7),
                                     ),
                                   ),
                                 ],
                               ),
-                            ],
-                          ),
+                            ),
+
+                            const SizedBox(height: 16),
+
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 44,
+                                    child: ElevatedButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      style: ElevatedButton.styleFrom(
+                                        elevation: 0,
+                                        backgroundColor: const Color(0xFFF1F1F1),
+                                        foregroundColor: Colors.black87,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Cancel',
+                                        style: TextStyle(fontSize: 13),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 44,
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(14),
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(14),
+                                        onTap: _submitBug,
+                                        child: Ink(
+                                          decoration: BoxDecoration(
+                                            gradient: const LinearGradient(
+                                              colors: [
+                                                ReportBugScreen.brandTeal,
+                                                ReportBugScreen.brandBlue,
+                                              ],
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                          ),
+                                          child: const Center(
+                                            child: Text(
+                                              'Submit',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -357,6 +319,35 @@ class _ReportBugScreenState extends State<ReportBugScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  BoxDecoration _inputDecoration() {
+    return BoxDecoration(
+      color: const Color(0xFFFFFFFF),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(
+        color: const Color(0xFFE0E0E0),
+        width: 1,
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+
+  const _FieldLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 12.5,
+        color: Colors.black87,
+        fontWeight: FontWeight.w500,
       ),
     );
   }
