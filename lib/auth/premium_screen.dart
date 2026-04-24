@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:snutrify/screens/dialog/payment_dialog.dart';
 
 class PremiumBottomSheet extends StatelessWidget {
   /// Called when user closes (X) or taps "Not Now"
@@ -200,7 +201,13 @@ class PremiumBottomSheet extends StatelessWidget {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () {
-                            // TODO: mark user premium later
+                              Navigator.push(
+    context,
+    PageRouteBuilder(
+      opaque: false,
+      pageBuilder: (_, __, ___) => const PaymentDialog(),
+    ),
+  );
                           },
                           style: ElevatedButton.styleFrom(
                             padding:

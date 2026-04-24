@@ -31,7 +31,7 @@ class SnutrifyApp extends StatelessWidget {
         ),
         fontFamily: 'Roboto',
       ),
-      home: const MealPlansScreen(),
+      home: const OnboardingFlow(),
     );
   }
 }
