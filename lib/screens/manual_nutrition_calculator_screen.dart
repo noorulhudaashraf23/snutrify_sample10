@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:snutrify/screens/meal_log_store.dart';
+
+import '../models/saved_meal.dart';
+
 
 class ManualNutritionCalculatorScreen extends StatefulWidget {
   const ManualNutritionCalculatorScreen({super.key});
@@ -14,83 +18,99 @@ class _ManualNutritionCalculatorScreenState
   static const brandBlue = Color(0xFF00E5FF);
 
   final mealNameCtrl = TextEditingController();
-  final ingredientCtrl = TextEditingController();
 
   String selectedMealType = 'Breakfast';
-  String selectedIngredient = '';
-  double quantity = 100;
-  String unit = 'g';
 
-  double calories = 0;
-  double protein = 0;
-  double carbs = 0;
-  double fats = 0;
+  final List<_IngredientEntry> ingredients = [];
 
   final Map<String, Map<String, double>> foodData = {
-    'Apple': {
-      'calories': 52,
-      'protein': 0.3,
-      'carbs': 14,
-      'fats': 0.2,
-    },
-    'Banana': {
-      'calories': 89,
-      'protein': 1.1,
-      'carbs': 23,
-      'fats': 0.3,
-    },
-    'Chicken': {
-      'calories': 165,
-      'protein': 31,
-      'carbs': 0,
-      'fats': 3.6,
-    },
-    'Rice': {
-      'calories': 130,
-      'protein': 2.7,
-      'carbs': 28,
-      'fats': 0.3,
-    },
-    'Egg': {
-      'calories': 155,
-      'protein': 13,
-      'carbs': 1.1,
-      'fats': 11,
-    },
+    'Eggs': {'calories': 155, 'protein': 13, 'carbs': 1.1, 'fats': 11},
+    'Apple': {'calories': 52, 'protein': 0.3, 'carbs': 14, 'fats': 0.2},
+    'Banana': {'calories': 89, 'protein': 1.1, 'carbs': 23, 'fats': 0.3},
+    'Chicken': {'calories': 165, 'protein': 31, 'carbs': 0, 'fats': 3.6},
+    'Rice': {'calories': 130, 'protein': 2.7, 'carbs': 28, 'fats': 0.3},
   };
+
+  double get totalCalories =>
+      ingredients.fold(0, (sum, i) => sum + i.calories);
+
+  double get totalProtein =>
+      ingredients.fold(0, (sum, i) => sum + i.protein);
+
+  double get totalCarbs => ingredients.fold(0, (sum, i) => sum + i.carbs);
+
+  double get totalFats => ingredients.fold(0, (sum, i) => sum + i.fats);
 
   @override
   void dispose() {
     mealNameCtrl.dispose();
-    ingredientCtrl.dispose();
     super.dispose();
   }
 
-  void _calculateNutrition(String food) {
-    final data = foodData[food];
-    if (data == null) return;
-
-    final factor = quantity / 100;
+  void _addIngredient(String name) {
+    if (!foodData.containsKey(name)) return;
 
     setState(() {
-      selectedIngredient = food;
-      calories = (data['calories'] ?? 0) * factor;
-      protein = (data['protein'] ?? 0) * factor;
-      carbs = (data['carbs'] ?? 0) * factor;
-      fats = (data['fats'] ?? 0) * factor;
+      ingredients.add(
+        _IngredientEntry(
+          name: name,
+          quantity: name == 'Eggs' ? 80 : 100,
+          unit: 'g',
+          base: foodData[name]!,
+        ),
+      );
     });
   }
 
+  void _deleteIngredient(int index) {
+    setState(() => ingredients.removeAt(index));
+  }
+
   void _saveMeal() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Meal saved successfully')),
+    if (ingredients.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Add at least one ingredient')),
+      );
+      return;
+    }
+
+    final mealName = mealNameCtrl.text.trim().isEmpty
+        ? ingredients.first.name.toLowerCase()
+        : mealNameCtrl.text.trim();
+
+    final meal = SavedMeal(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      mealName: mealName,
+      mealType: selectedMealType,
+      createdAt: DateTime.now(),
+      ingredients: ingredients.map((i) {
+        return SavedIngredient(
+          name: i.name,
+          quantity: i.quantity,
+          unit: i.unit,
+          calories: i.calories,
+          protein: i.protein,
+          carbs: i.carbs,
+          fats: i.fats,
+        );
+      }).toList(),
+      calories: totalCalories,
+      protein: totalProtein,
+      carbs: totalCarbs,
+      fats: totalFats,
     );
+
+    MealLogStore.addMeal(meal);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Meal saved to basket')),
+    );
+
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasIngredient = selectedIngredient.isNotEmpty;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FA),
       body: SafeArea(
@@ -98,23 +118,19 @@ class _ManualNutritionCalculatorScreenState
           children: [
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [brandTeal, brandBlue],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(0),
-                  bottomRight: Radius.circular(0),
                   topLeft: Radius.circular(26),
                   topRight: Radius.circular(26),
                 ),
               ),
               child: Row(
                 children: [
-                  _circleBack(context),
+                  _circleBack(),
                   const SizedBox(width: 18),
                   const Text(
                     'Manual Nutrition Calculator',
@@ -129,7 +145,7 @@ class _ManualNutritionCalculatorScreenState
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 26),
                 child: Column(
                   children: [
                     _card(
@@ -140,7 +156,7 @@ class _ManualNutritionCalculatorScreenState
                           const SizedBox(height: 10),
                           _input(
                             controller: mealNameCtrl,
-                            hint: 'e.g., Grilled Chicken Bowl',
+                            hint: 'e.g., eggs',
                           ),
                         ],
                       ),
@@ -178,170 +194,44 @@ class _ManualNutritionCalculatorScreenState
                           const SizedBox(height: 12),
                           _searchBox(),
                           const SizedBox(height: 14),
-                          if (!hasIngredient)
-                            Column(
-                              children: const [
-                                SizedBox(height: 28),
-                                Icon(
-                                  Icons.restaurant,
-                                  size: 42,
-                                  color: Colors.black26,
+                          if (ingredients.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 34),
+                              child: Center(
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.restaurant,
+                                      size: 42,
+                                      color: Colors.black26,
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'No ingredients added yet',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.black45,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                SizedBox(height: 8),
-                                Text(
-                                  'No ingredients added yet',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.black45,
-                                  ),
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  'Click “Add” to search and add ingredients',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.black38,
-                                  ),
-                                ),
-                              ],
+                              ),
                             )
                           else
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    selectedIngredient,
-                                    style: const TextStyle(fontSize: 14),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: 64,
-                                  child: TextField(
-                                    keyboardType: TextInputType.number,
-                                    controller: TextEditingController(
-                                      text: quantity.toStringAsFixed(0),
-                                    ),
-                                    onChanged: (v) {
-                                      quantity =
-                                          double.tryParse(v.trim()) ?? 100;
-                                      _calculateNutrition(selectedIngredient);
-                                    },
-                                    decoration: _miniDecoration(),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 8),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: const Color(0xFFE0E0E0),
-                                    ),
-                                  ),
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      value: unit,
-                                      items: const [
-                                        DropdownMenuItem(
-                                          value: 'g',
-                                          child: Text('g'),
-                                        ),
-                                        DropdownMenuItem(
-                                          value: 'ml',
-                                          child: Text('ml'),
-                                        ),
-                                      ],
-                                      onChanged: (v) {
-                                        setState(() => unit = v ?? 'g');
-                                      },
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    color: Colors.red,
-                                    size: 20,
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      selectedIngredient = '';
-                                      calories = 0;
-                                      protein = 0;
-                                      carbs = 0;
-                                      fats = 0;
-                                    });
-                                  },
-                                ),
-                              ],
+                            Column(
+                              children: List.generate(ingredients.length, (i) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: _ingredientRow(i),
+                                );
+                              }),
                             ),
                         ],
                       ),
                     ),
-                    if (hasIngredient) ...[
+                    if (ingredients.isNotEmpty) ...[
                       const SizedBox(height: 18),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEFFFF7),
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 14,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Nutrition Summary',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _summaryItem(
-                                    'Calories',
-                                    '${calories.toStringAsFixed(0)} kcal',
-                                  ),
-                                ),
-                                Expanded(
-                                  child: _summaryItem(
-                                    'Protein',
-                                    '${protein.toStringAsFixed(1)}g',
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _summaryItem(
-                                    'Carbs',
-                                    '${carbs.toStringAsFixed(1)}g',
-                                  ),
-                                ),
-                                Expanded(
-                                  child: _summaryItem(
-                                    'Fats',
-                                    '${fats.toStringAsFixed(1)}g',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                      _summaryCard(),
                     ],
                     const SizedBox(height: 22),
                     _gradientButton('Save Meal', _saveMeal),
@@ -355,7 +245,7 @@ class _ManualNutritionCalculatorScreenState
     );
   }
 
-  Widget _circleBack(BuildContext context) {
+  Widget _circleBack() {
     return InkWell(
       borderRadius: BorderRadius.circular(99),
       onTap: () => Navigator.pop(context),
@@ -366,11 +256,7 @@ class _ManualNutritionCalculatorScreenState
           color: Colors.white.withOpacity(0.22),
           shape: BoxShape.circle,
         ),
-        child: const Icon(
-          Icons.arrow_back,
-          color: Colors.white,
-          size: 20,
-        ),
+        child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
       ),
     );
   }
@@ -409,16 +295,11 @@ class _ManualNutritionCalculatorScreenState
       controller: controller,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13, color: Colors.black38),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderSide: const BorderSide(color: brandTeal),
         ),
       ),
     );
@@ -427,12 +308,12 @@ class _ManualNutritionCalculatorScreenState
   Widget _searchBox() {
     return Autocomplete<String>(
       optionsBuilder: (value) {
-        if (value.text.trim().length < 2) return const Iterable<String>.empty();
+        if (value.text.trim().length < 2) return const Iterable.empty();
         return foodData.keys.where(
           (item) => item.toLowerCase().contains(value.text.toLowerCase()),
         );
       },
-      onSelected: _calculateNutrition,
+      onSelected: _addIngredient,
       fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
         return TextField(
           controller: controller,
@@ -443,17 +324,74 @@ class _ManualNutritionCalculatorScreenState
             hintStyle: const TextStyle(fontSize: 12, color: Colors.black38),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
         );
       },
+    );
+  }
+
+  Widget _ingredientRow(int index) {
+    final item = ingredients[index];
+
+    return Row(
+      children: [
+        Expanded(
+          child: DropdownButtonFormField<String>(
+            value: item.name,
+            decoration: _miniInput(),
+            items: foodData.keys
+                .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                .toList(),
+            onChanged: (v) {
+              if (v == null) return;
+              setState(() {
+                item.name = v;
+                item.base = foodData[v]!;
+              });
+            },
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 58,
+          child: TextFormField(
+            initialValue: item.quantity.toStringAsFixed(0),
+            keyboardType: TextInputType.number,
+            decoration: _miniInput(),
+            onChanged: (v) {
+              setState(() {
+                item.quantity = double.tryParse(v.trim()) ?? item.quantity;
+              });
+            },
+          ),
+        ),
+        const SizedBox(width: 6),
+        SizedBox(
+          width: 68,
+          child: DropdownButtonFormField<String>(
+            value: item.unit,
+            decoration: _miniInput(),
+            items: const [
+              DropdownMenuItem(value: 'g', child: Text('g')),
+              DropdownMenuItem(value: 'ml', child: Text('ml')),
+            ],
+            onChanged: (v) => setState(() => item.unit = v ?? 'g'),
+          ),
+        ),
+        IconButton(
+          onPressed: () => _deleteIngredient(index),
+          icon: const Icon(Icons.delete_outline, color: Colors.red, size: 19),
+        ),
+      ],
+    );
+  }
+
+  InputDecoration _miniInput() {
+    return InputDecoration(
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
     );
   }
 
@@ -482,12 +420,40 @@ class _ManualNutritionCalculatorScreenState
     );
   }
 
-  InputDecoration _miniDecoration() {
-    return InputDecoration(
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+  Widget _summaryCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFFFF7),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Nutrition Summary'),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: _summaryItem('Calories', '${totalCalories.toStringAsFixed(0)} kcal')),
+              Expanded(child: _summaryItem('Protein', '${totalProtein.toStringAsFixed(1)}g')),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(child: _summaryItem('Carbs', '${totalCarbs.toStringAsFixed(1)}g')),
+              Expanded(child: _summaryItem('Fats', '${totalFats.toStringAsFixed(1)}g')),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -498,10 +464,7 @@ class _ManualNutritionCalculatorScreenState
       children: [
         Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54)),
         const SizedBox(height: 6),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
+        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
       ],
     );
   }
@@ -515,22 +478,34 @@ class _ManualNutritionCalculatorScreenState
         height: 46,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [brandTeal, brandBlue],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: const LinearGradient(colors: [brandTeal, brandBlue]),
           borderRadius: BorderRadius.circular(22),
         ),
         child: Text(
           text,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(color: Colors.white, fontSize: 14),
         ),
       ),
     );
   }
+}
+
+class _IngredientEntry {
+  String name;
+  double quantity;
+  String unit;
+  Map<String, double> base;
+
+  _IngredientEntry({
+    required this.name,
+    required this.quantity,
+    required this.unit,
+    required this.base,
+  });
+
+  double get factor => quantity / 100;
+  double get calories => (base['calories'] ?? 0) * factor;
+  double get protein => (base['protein'] ?? 0) * factor;
+  double get carbs => (base['carbs'] ?? 0) * factor;
+  double get fats => (base['fats'] ?? 0) * factor;
 }

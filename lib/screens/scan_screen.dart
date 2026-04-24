@@ -4,7 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'food_detected_screen.dart';
+import 'estimate_weight_screen.dart';
 import 'settings_bottom_sheet.dart';
 
 class ScanScreen extends StatefulWidget {
@@ -105,11 +105,12 @@ class _ScanScreenState extends State<ScanScreen> {
         _isFlashOn ? FlashMode.torch : FlashMode.off,
       );
 
-      if (mounted) {
-        setState(() {});
-      }
+      if (mounted) setState(() {});
     } catch (e) {
       debugPrint('Flash error: $e');
+
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Flash is not available on this device'),
@@ -128,7 +129,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
     if (file == null) return;
 
-    _openResultScreen(File(file.path));
+    _openEstimateWeightScreen(File(file.path));
   }
 
   Future<void> _captureAndScan() async {
@@ -150,7 +151,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
       if (!mounted) return;
 
-      _openResultScreen(File(file.path));
+      _openEstimateWeightScreen(File(file.path));
     } catch (e) {
       debugPrint('Capture error: $e');
 
@@ -168,22 +169,12 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  void _openResultScreen(File imageFile) {
+  void _openEstimateWeightScreen(File imageFile) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FoodDetectedScreen(
+        builder: (_) => EstimateWeightScreen(
           imageFile: imageFile,
-
-          // Demo data for now.
-          // Later replace this with TensorFlow Lite + Nutritionix result.
-          detectedLabel: 'Detected Food',
-          confidence: 0.90,
-          calories: 480,
-          protein: 26,
-          carbs: 45,
-          fats: 18,
-          allergyWarnings: const [],
         ),
       ),
     );
