@@ -21,9 +21,6 @@ class _ScanScreenState extends State<ScanScreen> {
   bool _isTakingPicture = false;
   bool _isFlashOn = false;
 
-  static const brandTeal = Color(0xFF00DFA2);
-  static const brandBlue = Color(0xFF00E5FF);
-
   @override
   void initState() {
     super.initState();
@@ -122,110 +119,6 @@ class _ScanScreenState extends State<ScanScreen> {
     }
   }
 
-  void _openScanTipsDialog() {
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withOpacity(0.65),
-      builder: (_) {
-        return Dialog(
-          backgroundColor: Colors.white,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 38),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Scanning Tips',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(99),
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF3F3F3),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.close,
-                          size: 17,
-                          color: Colors.black54,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const _ScanTipItem(
-                  number: '1',
-                  title: 'Good Lighting',
-                  text:
-                      'Ensure your food is well-lit for accurate detection. Natural light works best.',
-                ),
-                const _ScanTipItem(
-                  number: '2',
-                  title: 'Clear View',
-                  text:
-                      'Position the camera directly above the food. Keep the entire dish within the frame.',
-                ),
-                const _ScanTipItem(
-                  number: '3',
-                  title: 'Sandwiches & Layered Foods',
-                  text:
-                      'For sandwiches, remove the top bread and place it aside before scanning. This helps Snutrify detect all ingredients more accurately.',
-                ),
-                const _ScanTipItem(
-                  number: '4',
-                  title: 'Multiple Items',
-                  text:
-                      'If your meal has multiple components, scan them separately for best results.',
-                ),
-                const SizedBox(height: 14),
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    height: 44,
-                    width: double.infinity,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [brandTeal, brandBlue],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: const Text(
-                      'Got it!',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Future<void> _pickFromGallery() async {
     final picker = ImagePicker();
 
@@ -289,8 +182,6 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topSafe = MediaQuery.of(context).padding.top;
-
     return Scaffold(
       backgroundColor: Colors.black,
       extendBody: true,
@@ -321,7 +212,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
 
           Positioned(
-            top: topSafe + 12,
+            top: 16,
             left: 18,
             right: 18,
             child: Row(
@@ -347,8 +238,22 @@ class _ScanScreenState extends State<ScanScreen> {
                 Row(
                   children: [
                     _topCircleIcon(
+                      icon: Icons.auto_awesome,
+                      color: Colors.orange,
+                      onTap: () {},
+                    ),
+                    const SizedBox(width: 10),
+                    _topCircleIcon(
                       icon: Icons.info_outline,
-                      onTap: _openScanTipsDialog,
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Position your meal inside the frame and tap scan.',
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(width: 10),
                     _topCircleIcon(
@@ -408,7 +313,7 @@ class _ScanScreenState extends State<ScanScreen> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: brandTeal,
+                  color: const Color(0xFF00DFA2),
                   width: 2,
                 ),
               ),
@@ -416,7 +321,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
 
           Positioned(
-            bottom: 150,
+            bottom: 132,
             child: GestureDetector(
               onTap: _pickFromGallery,
               child: Container(
@@ -451,7 +356,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
 
           Positioned(
-            bottom: 112,
+            bottom: 96,
             left: 32,
             right: 32,
             child: const Text(
@@ -466,36 +371,37 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
 
           Positioned(
-            bottom: 74,
+            bottom: 34,
             child: GestureDetector(
               onTap: _captureAndScan,
               child: Container(
-                width: 62,
-                height: 62,
+                width: 66,
+                height: 66,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: brandTeal.withOpacity(0.45),
-                      blurRadius: 20,
-                      spreadRadius: 5,
+                      color: const Color(0xFF00DFA2).withOpacity(0.45),
+                      blurRadius: 22,
+                      spreadRadius: 6,
                     ),
                   ],
                   gradient: const LinearGradient(
-                    colors: [brandTeal, brandBlue],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF00DFA2),
+                      Color(0xFF00E5FF),
+                    ],
                   ),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withOpacity(0.65),
                     width: 4,
                   ),
                 ),
                 child: Center(
                   child: _isTakingPicture
                       ? const SizedBox(
-                          width: 19,
-                          height: 19,
+                          width: 20,
+                          height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
@@ -506,7 +412,7 @@ class _ScanScreenState extends State<ScanScreen> {
                       : const Icon(
                           Icons.center_focus_strong,
                           color: Colors.white,
-                          size: 28,
+                          size: 30,
                         ),
                 ),
               ),
@@ -537,72 +443,6 @@ class _ScanScreenState extends State<ScanScreen> {
           color: color,
           size: 18,
         ),
-      ),
-    );
-  }
-}
-
-class _ScanTipItem extends StatelessWidget {
-  final String number;
-  final String title;
-  final String text;
-
-  const _ScanTipItem({
-    required this.number,
-    required this.title,
-    required this.text,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 13),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 26,
-            height: 26,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: Color(0xFFCFFFF1),
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              number,
-              style: const TextStyle(
-                color: Color(0xFF00B894),
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  text,
-                  style: const TextStyle(
-                    fontSize: 11.2,
-                    height: 1.35,
-                    color: Colors.black87,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
