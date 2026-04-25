@@ -94,43 +94,43 @@ class _MainAppRootState extends State<MainAppRoot> {
                 ),
               ),
             ),
-            Positioned(
-              top: 0,
-              child: GestureDetector(
-                onTap: () => setState(() => _index = 1),
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: _primary.withOpacity(0.4),
-                        blurRadius: 18,
-                        spreadRadius: 4,
-                      ),
-                    ],
-                    gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFF00DFA2),
-                        Color(0xFF00E5FF),
+
+            // Hidden on Scan screen to avoid double scan button.
+            if (_index != 1)
+              Positioned(
+                top: 0,
+                child: GestureDetector(
+                  onTap: () => setState(() => _index = 1),
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: _primary.withOpacity(0.4),
+                          blurRadius: 18,
+                          spreadRadius: 4,
+                        ),
                       ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF00DFA2),
+                          Color(0xFF00E5FF),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      border: Border.all(color: Colors.white, width: 4),
                     ),
-                    border: Border.all(
+                    child: const Icon(
+                      Icons.center_focus_strong,
+                      size: 30,
                       color: Colors.white,
-                      width: 4,
                     ),
-                  ),
-                  child: const Icon(
-                    Icons.center_focus_strong,
-                    size: 30,
-                    color: Colors.white,
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

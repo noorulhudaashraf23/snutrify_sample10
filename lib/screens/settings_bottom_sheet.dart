@@ -24,10 +24,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
   String _email = 'sarah@example.com';
   bool _isPremium = false;
 
-  bool _autocomplete = true;
-  bool _trending = false;
-  bool _followups = true;
-
   void _openEditEmailDialog() {
     final controller = TextEditingController(text: _email);
 
@@ -56,13 +52,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.12),
-                            blurRadius: 30,
-                            offset: const Offset(0, 14),
-                          ),
-                        ],
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -129,15 +118,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                         color: Colors.black45,
                                       ),
                                       hintText: 'Enter new email',
-                                      hintStyle: TextStyle(
-                                        fontSize: 14,
-                                        color: Colors.black38,
-                                      ),
                                     ),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.black87,
-                                    ),
+                                    style: const TextStyle(fontSize: 14),
                                   ),
                                 ),
                                 const SizedBox(height: 14),
@@ -174,7 +156,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                           fontSize: 11.5,
                                           height: 1.35,
                                           color: Color(0xFF2F63D7),
-                                          fontWeight: FontWeight.w400,
                                         ),
                                       ),
                                     ],
@@ -199,10 +180,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                                   BorderRadius.circular(14),
                                             ),
                                           ),
-                                          child: const Text(
-                                            'Cancel',
-                                            style: TextStyle(fontSize: 13),
-                                          ),
+                                          child: const Text('Cancel'),
                                         ),
                                       ),
                                     ),
@@ -257,20 +235,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 ),
               ),
             ],
-          ),
-        );
-      },
-      transitionBuilder: (context, animation, secondaryAnimation, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-
-        return FadeTransition(
-          opacity: curved,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
-            child: child,
           ),
         );
       },
@@ -362,12 +326,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
                         child: const Text('Cancel'),
                       ),
                     ),
@@ -380,10 +338,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _brandTeal,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
                         ),
                         child: const Text(
                           'Restore',
@@ -442,10 +396,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
                     onPressed: () => Navigator.of(context).pop(),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
                     ),
                     child: const Text(
                       'Done',
@@ -458,6 +408,16 @@ class _SettingsSheetState extends State<SettingsSheet> {
           ),
         );
       },
+    );
+  }
+
+  void _openTransparentPage(Widget screen) {
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        opaque: false,
+        pageBuilder: (_, __, ___) => screen,
+      ),
     );
   }
 
@@ -476,7 +436,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
 
     return Center(
       child: FractionallySizedBox(
-        heightFactor: 0.9,
+        heightFactor: 0.82,
         widthFactor: 0.9,
         child: Material(
           color: sheetBg,
@@ -525,7 +485,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text(
+                            const Text(
                               'Sarah Johnson',
                               style: TextStyle(
                                 color: primaryText,
@@ -535,7 +495,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                             const SizedBox(height: 2),
                             Text(
                               _email,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: secondaryText,
                                 fontSize: 12,
                               ),
@@ -602,55 +562,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.language_outlined,
                         title: 'App language',
                         trailingText: 'English',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            PageRouteBuilder(
-                              opaque: false,
-                              pageBuilder: (_, __, ___) =>
-                                  const AppLanguageScreen(),
-                            ),
-                          );
-                        },
-                      ),
-
-                      const SizedBox(height: 18),
-                      _sectionTitle('SUGGESTIONS', secondaryText),
-                      const SizedBox(height: 8),
-
-                      _settingsToggleTile(
-                        cardBg: cardBg,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                        icon: Icons.brightness_auto_outlined,
-                        title: 'Autocomplete',
-                        value: _autocomplete,
-                        onChanged: (v) =>
-                            setState(() => _autocomplete = v ?? true),
-                      ),
-                      const SizedBox(height: 8),
-
-                      _settingsToggleTile(
-                        cardBg: cardBg,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                        icon: Icons.trending_up_outlined,
-                        title: 'Trending searches',
-                        value: _trending,
-                        onChanged: (v) =>
-                            setState(() => _trending = v ?? false),
-                      ),
-                      const SizedBox(height: 8),
-
-                      _settingsToggleTile(
-                        cardBg: cardBg,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                        icon: Icons.forum_outlined,
-                        title: 'Follow-up suggestions',
-                        value: _followups,
-                        onChanged: (v) =>
-                            setState(() => _followups = v ?? true),
+                        onTap: () =>
+                            _openTransparentPage(const AppLanguageScreen()),
                       ),
 
                       const SizedBox(height: 18),
@@ -664,16 +577,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.bug_report_outlined,
                         title: 'Report bug',
                         trailingText: '',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            PageRouteBuilder(
-                              opaque: false,
-                              pageBuilder: (_, __, ___) =>
-                                  const ReportBugScreen(),
-                            ),
-                          );
-                        },
+                        onTap: () =>
+                            _openTransparentPage(const ReportBugScreen()),
                       ),
                       const SizedBox(height: 8),
 
@@ -684,16 +589,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.help_outline,
                         title: 'Help Center',
                         trailingText: '',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            PageRouteBuilder(
-                              opaque: false,
-                              pageBuilder: (_, __, ___) =>
-                                  const HelpCenterScreen(),
-                            ),
-                          );
-                        },
+                        onTap: () =>
+                            _openTransparentPage(const HelpCenterScreen()),
                       ),
                       const SizedBox(height: 8),
 
@@ -704,16 +601,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.description_outlined,
                         title: 'Terms of Use',
                         trailingText: '',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            PageRouteBuilder(
-                              opaque: false,
-                              pageBuilder: (_, __, ___) =>
-                                  const TermsOfUseScreen(),
-                            ),
-                          );
-                        },
+                        onTap: () =>
+                            _openTransparentPage(const TermsOfUseScreen()),
                       ),
                       const SizedBox(height: 8),
 
@@ -724,27 +613,8 @@ class _SettingsSheetState extends State<SettingsSheet> {
                         icon: Icons.privacy_tip_outlined,
                         title: 'Privacy Policy',
                         trailingText: '',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            PageRouteBuilder(
-                              opaque: false,
-                              pageBuilder: (_, __, ___) =>
-                                  const PrivacyPolicyScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 8),
-
-                      _settingsTile(
-                        cardBg: cardBg,
-                        primaryText: primaryText,
-                        secondaryText: secondaryText,
-                        icon: Icons.info_outline,
-                        title: 'App version',
-                        trailingText: '1.0.0',
-                        onTap: () {},
+                        onTap: () =>
+                            _openTransparentPage(const PrivacyPolicyScreen()),
                       ),
 
                       const SizedBox(height: 18),
@@ -838,41 +708,6 @@ class _SettingsSheetState extends State<SettingsSheet> {
             const Icon(Icons.chevron_right, size: 18),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _settingsToggleTile({
-    required Color cardBg,
-    required Color primaryText,
-    required Color secondaryText,
-    required IconData icon,
-    required String title,
-    required bool value,
-    required ValueChanged<bool?> onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: primaryText),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              title,
-              style: TextStyle(fontSize: 13, color: primaryText),
-            ),
-          ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeColor: _brandTeal,
-          ),
-        ],
       ),
     );
   }
