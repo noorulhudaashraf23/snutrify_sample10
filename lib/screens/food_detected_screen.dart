@@ -75,9 +75,7 @@ class FoodDetectedScreen extends StatelessWidget {
                       ),
               ),
             ),
-
             const SizedBox(height: 20),
-
             Text(
               detectedLabel,
               style: const TextStyle(
@@ -85,9 +83,7 @@ class FoodDetectedScreen extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-
             const SizedBox(height: 6),
-
             Text(
               confidence > 0
                   ? 'Confidence: ${(confidence * 100).toStringAsFixed(1)}%'
@@ -97,9 +93,7 @@ class FoodDetectedScreen extends StatelessWidget {
                 color: Colors.black54,
               ),
             ),
-
             const SizedBox(height: 8),
-
             const Text(
               'Nutrition values are estimated and may vary depending on portion size and ingredients.',
               style: TextStyle(
@@ -108,9 +102,7 @@ class FoodDetectedScreen extends StatelessWidget {
                 height: 1.4,
               ),
             ),
-
             const SizedBox(height: 20),
-
             // NUTRITION CARD
             Container(
               width: double.infinity,
@@ -156,10 +148,8 @@ class FoodDetectedScreen extends StatelessWidget {
                 ],
               ),
             ),
-
             const SizedBox(height: 20),
-
-            // ALLERGY CARD
+            // ALLERGY CARD (if any warnings)
             if (allergyWarnings.isNotEmpty)
               Container(
                 width: double.infinity,

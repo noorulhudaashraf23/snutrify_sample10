@@ -50,7 +50,10 @@ class _GuestRootState extends State<GuestRoot> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(index: _index, children: _pages),
+      body: IndexedStack(
+        index: _index,
+        children: _pages,
+      ),
       bottomNavigationBar: SizedBox(
         height: 92,
         child: Stack(
@@ -63,10 +66,17 @@ class _GuestRootState extends State<GuestRoot> {
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   border: Border(
-                    top: BorderSide(color: Color(0xFFEAEAEA), width: 1),
+                    top: BorderSide(
+                      color: Color(0xFFEAEAEA),
+                      width: 1,
+                    ),
                   ),
                 ),
-                padding: const EdgeInsets.only(left: 42, right: 42, bottom: 14),
+                padding: const EdgeInsets.only(
+                  left: 42,
+                  right: 42,
+                  bottom: 14,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -98,7 +108,10 @@ class _GuestRootState extends State<GuestRoot> {
                         spreadRadius: 10,
                       ),
                     ],
-                    border: Border.all(color: Colors.white, width: 5),
+                    border: Border.all(
+                      color: Colors.white,
+                      width: 5,
+                    ),
                   ),
                   child: const Icon(
                     Icons.center_focus_strong,
@@ -124,7 +137,11 @@ class _GuestRootState extends State<GuestRoot> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 22, color: selected ? brandTeal : Colors.grey),
+            Icon(
+              icon,
+              size: 22,
+              color: selected ? brandTeal : Colors.grey,
+            ),
             const SizedBox(height: 4),
             Text(
               label,
@@ -179,12 +196,16 @@ class GuestHomeScreen extends StatelessWidget {
               left: 18,
               right: 18,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEAF4FF),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFF9BCBFF)),
+                  border: Border.all(
+                    color: const Color(0xFF9BCBFF),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.06),
@@ -216,7 +237,6 @@ class GuestHomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-
             Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 34),
@@ -308,7 +328,6 @@ class GuestHomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-
             ValueListenableBuilder(
               valueListenable: MealLogStore.meals,
               builder: (context, meals, _) {
@@ -501,6 +520,7 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
 
     try {
       final cameras = await availableCameras();
+
       if (cameras.isEmpty) {
         setState(() {
           _loading = false;
@@ -525,6 +545,7 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
       });
     } catch (_) {
       if (!mounted) return;
+
       setState(() {
         _loading = false;
         _cameraDenied = true;
@@ -548,7 +569,9 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
   }
 
   Future<void> _pickFromGallery() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    final XFile? image = await _picker.pickImage(
+      source: ImageSource.gallery,
+    );
 
     if (image == null || !mounted) return;
 
@@ -560,9 +583,11 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
 
     try {
       _flashOn = !_flashOn;
+
       await _controller!.setFlashMode(
         _flashOn ? FlashMode.torch : FlashMode.off,
       );
+
       setState(() {});
     } catch (_) {
       _showSnack('Flash not available');
@@ -580,7 +605,9 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
           child: Container(
             decoration: const BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
             ),
             child: Column(
               children: [
@@ -596,7 +623,10 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
                 const SizedBox(height: 18),
                 const Text(
                   'Food Image Selected',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Expanded(
@@ -641,12 +671,32 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
     );
   }
 
-  void _openSettings() {
-    showModalBottomSheet(
+  void _openGuestDrawer() {
+    showGeneralDialog(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) => const GuestSettingsSheet(),
+      barrierDismissible: true,
+      barrierLabel: 'Guest Drawer',
+      barrierColor: Colors.black.withOpacity(0.45),
+      transitionDuration: const Duration(milliseconds: 260),
+      pageBuilder: (_, __, ___) {
+        return const GuestSettingsSheet();
+      },
+      transitionBuilder: (_, animation, __, child) {
+        final offset = Tween<Offset>(
+          begin: const Offset(-1, 0),
+          end: Offset.zero,
+        ).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+
+        return SlideTransition(
+          position: offset,
+          child: child,
+        );
+      },
     );
   }
 
@@ -670,20 +720,18 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
         child: Stack(
           children: [
             Positioned.fill(child: _cameraView()),
-
             Positioned.fill(
               child: CustomPaint(
                 painter: _CameraGridPainter(),
               ),
             ),
-
             Positioned(
               top: 12,
               left: 16,
               right: 16,
               child: Row(
                 children: [
-                  _roundIcon(Icons.menu, _openSettings),
+                  _roundIcon(Icons.menu, _openGuestDrawer),
                   const SizedBox(width: 8),
                   const Text(
                     'Snutrify',
@@ -705,7 +753,6 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
                 ],
               ),
             ),
-
             Center(
               child: SizedBox(
                 width: 245,
@@ -715,14 +762,15 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
                 ),
               ),
             ),
-
             Positioned(
               left: 26,
               right: 26,
               top: MediaQuery.of(context).size.height * 0.36,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.78),
                   borderRadius: BorderRadius.circular(10),
@@ -752,7 +800,6 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
                 ),
               ),
             ),
-
             Positioned(
               bottom: 130,
               left: 0,
@@ -824,7 +871,10 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
         child: const Text(
           'Camera is not available.\nAllow camera permission to scan food.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+          ),
         ),
       );
     }
@@ -849,7 +899,11 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
           color: Colors.black.withOpacity(0.45),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 17),
+        child: Icon(
+          icon,
+          color: Colors.white,
+          size: 17,
+        ),
       ),
     );
   }
@@ -857,6 +911,230 @@ class _GuestScanScreenState extends State<GuestScanScreen> {
 
 class GuestSettingsSheet extends StatelessWidget {
   const GuestSettingsSheet({super.key});
+
+  static const Color brandTeal = Color(0xFF00DFA2);
+  static const Color brandBlue = Color(0xFF00E5FF);
+
+  void _openRegister(BuildContext context) {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+    );
+  }
+
+  void _openFullSettings(BuildContext context) {
+    Navigator.pop(context);
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => const GuestFullSettingsSheet(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
+    return Material(
+      color: Colors.transparent,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          width: width * 0.76,
+          height: double.infinity,
+          color: Colors.white,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: const BoxDecoration(
+                          color: brandTeal,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.eco_outlined,
+                          color: Colors.white,
+                          size: 15,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Snutrify',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 26),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFFFF7),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: const Color(0xFFB8F4DF),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 58,
+                          height: 58,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFCFFFF1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome,
+                            color: Color(0xFF00A982),
+                            size: 30,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Save Your History',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Sign up to save your scans and chat\n'
+                          'conversations for easy access anytime.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.black54,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        GestureDetector(
+                          onTap: () => _openRegister(context),
+                          child: Container(
+                            height: 42,
+                            width: double.infinity,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [brandTeal, brandBlue],
+                              ),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: const Text(
+                              'Create Free Account',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => _openFullSettings(context),
+                    child: Container(
+                      height: 58,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [brandTeal, brandBlue],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.18),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.auto_awesome,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          const Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Guest',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'View Settings',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+class GuestFullSettingsSheet extends StatelessWidget {
+  const GuestFullSettingsSheet({super.key});
 
   static const Color brandTeal = Color(0xFF00DFA2);
   static const Color brandBlue = Color(0xFF00E5FF);
@@ -869,131 +1147,407 @@ class GuestSettingsSheet extends StatelessWidget {
     );
   }
 
+  void _openRegister(BuildContext context) {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+    );
+  }
+
+  void _openRestorePurchasesDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: 70,
+                  width: 70,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE6FFF7),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.refresh_rounded,
+                    color: brandTeal,
+                    size: 30,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Restore Your Purchases',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'If you previously purchased a subscription, you can restore it here. This will check your account for any active purchases.',
+                  style: TextStyle(fontSize: 12, color: Colors.black87),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'What happens when you restore?',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '• We will check for active subscriptions linked to your account\n'
+                    '• Your premium features will be restored if found\n'
+                    '• All saved data and preferences remain intact',
+                    style: TextStyle(fontSize: 11.5, color: Colors.black87),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          _openNoPurchasesDialog(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: brandTeal,
+                        ),
+                        child: const Text(
+                          'Restore',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _openNoPurchasesDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.info_outline,
+                  size: 40,
+                  color: Colors.black87,
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'No Purchases Found',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'You have not purchased a subscription. Create an account or upgrade to premium to unlock all features.',
+                  style: TextStyle(fontSize: 12, color: Colors.black87),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                    ),
+                    child: const Text(
+                      'Done',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return FractionallySizedBox(
-      heightFactor: 0.72,
+      heightFactor: 0.84,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
         decoration: const BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(22),
+          ),
         ),
         child: Column(
           children: [
             Container(
-              width: 46,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.black12,
-                borderRadius: BorderRadius.circular(20),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Container(
-              width: 74,
-              height: 74,
+              height: 56,
               decoration: const BoxDecoration(
-                color: Color(0xFFCFFFF1),
-                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [brandTeal, brandBlue],
+                ),
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(22),
+                ),
               ),
-              child: const Icon(
-                Icons.person_outline,
-                color: Color(0xFF00A982),
-                size: 38,
+              child: Stack(
+                children: [
+                  const Center(
+                    child: Text(
+                      'Settings',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 12,
+                    top: 12,
+                    child: GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.25),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 12),
-            const Text(
-              'Guest Mode',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Create an account to unlock full features',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
-            ),
-            const SizedBox(height: 20),
-            _tile(
-              icon: Icons.language,
-              title: 'App Language',
-              onTap: () => _open(context, const AppLanguageScreen()),
-            ),
-            _tile(
-              icon: Icons.help_outline,
-              title: 'Help Center',
-              onTap: () => _open(context, const HelpCenterScreen()),
-            ),
-            _tile(
-              icon: Icons.report_problem_outlined,
-              title: 'Report a Bug',
-              onTap: () => _open(context, const ReportBugScreen()),
-            ),
-            _tile(
-              icon: Icons.privacy_tip_outlined,
-              title: 'Privacy Policy',
-              onTap: () => _open(context, const PrivacyPolicyScreen()),
-            ),
-            _tile(
-              icon: Icons.description_outlined,
-              title: 'Terms of Use',
-              onTap: () => _open(context, const TermsOfUseScreen()),
-            ),
-            const Spacer(),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () {
+
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                children: [
+                  Center(
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 58,
+                          height: 58,
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [brandTeal, brandBlue],
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Text(
+                              'G',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Guest User',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'guest@snutrify.app',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.black45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  _sectionTitle('ACCOUNT'),
+                  _settingsCard(
+                    children: [
+                      _tile(
+                        icon: Icons.mail_outline,
+                        title: 'Email',
+                        value: 'guest@snutrify.app',
+                      ),
+                      _divider(),
+                      _tile(
+                        icon: Icons.credit_card,
+                        title: 'Subscription',
+                        value: 'Guest',
+                      ),
+                      _divider(),
+                      _tile(
+                        icon: Icons.workspace_premium_outlined,
+                        title: 'Upgrade to Premium',
+                        value: '',
+                        color: Colors.orange,
+                        onTap: () => _openRegister(context),
+                      ),
+                      _divider(),
+                      _tile(
+                        icon: Icons.restore,
+                        title: 'Restore purchases',
+                        value: '',
+                        onTap: () => _openRestorePurchasesDialog(context),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  _sectionTitle('ABOUT'),
+                  _settingsCard(
+                    children: [
+                      _tile(
+                        icon: Icons.bug_report_outlined,
+                        title: 'Report bug',
+                        value: '',
+                        onTap: () => _open(
+                          context,
+                          const ReportBugScreen(),
+                        ),
+                      ),
+                      _divider(),
+                      _tile(
+                        icon: Icons.help_outline,
+                        title: 'Help Center',
+                        value: '',
+                        onTap: () => _open(
+                          context,
+                          const HelpCenterScreen(),
+                        ),
+                      ),
+                      _divider(),
+                      _tile(
+                        icon: Icons.description_outlined,
+                        title: 'Terms of Use',
+                        value: '',
+                        onTap: () => _open(
+                          context,
+                          const TermsOfUseScreen(),
+                        ),
+                      ),
+                      _divider(),
+                      _tile(
+                        icon: Icons.privacy_tip_outlined,
+                        title: 'Privacy Policy',
+                        value: '',
+                        onTap: () => _open(
+                          context,
+                          const PrivacyPolicyScreen(),
+                        ),
+                      ),
+                      _divider(),
+                      _tile(
+                        icon: Icons.info_outline,
+                        title: 'App version',
+                        value: '1.0.0',
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  GestureDetector(
+                    onTap: () {
                       Navigator.pop(context);
-                      Navigator.push(
+                      Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
                           builder: (_) => const LoginScreen(),
                         ),
                       );
                     },
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(46),
-                      side: const BorderSide(color: brandTeal),
-                      shape: RoundedRectangleBorder(
+                    child: Container(
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: const Color(0xFFEFEFEF),
+                        ),
                       ),
-                    ),
-                    child: const Text(
-                      'Log In',
-                      style: TextStyle(color: brandTeal),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Container(
-                    height: 46,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [brandTeal, brandBlue],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const RegisterScreen(),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.logout,
+                            color: Colors.red,
+                            size: 18,
                           ),
-                        );
-                      },
-                      child: const Text(
-                        'Register',
-                        style: TextStyle(color: Colors.white),
+                          SizedBox(width: 8),
+                          Text(
+                            'Log out',
+                            style: TextStyle(
+                              color: Colors.red,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -1001,21 +1555,172 @@ class GuestSettingsSheet extends StatelessWidget {
     );
   }
 
+  Widget _sectionTitle(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: 4,
+        bottom: 8,
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 10,
+          color: Colors.grey.shade600,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
+  Widget _settingsCard({required List<Widget> children}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAFAFA),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFEDEDED),
+        ),
+      ),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _divider() {
+    return const Divider(
+      height: 1,
+      indent: 46,
+    );
+  }
+
   Widget _tile({
     required IconData icon,
     required String title,
-    required VoidCallback onTap,
+    required String value,
+    Color? color,
+    Widget? trailing,
+    VoidCallback? onTap,
   }) {
     return ListTile(
       dense: true,
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: brandTeal),
+      minLeadingWidth: 26,
+      leading: Icon(
+        icon,
+        size: 18,
+        color: color ?? Colors.black54,
+      ),
       title: Text(
         title,
-        style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          fontSize: 12,
+          color: color ?? Colors.black87,
+          fontWeight: FontWeight.w500,
+        ),
       ),
-      trailing: const Icon(Icons.chevron_right, size: 20),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (value.isNotEmpty)
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 11,
+                color: Colors.black45,
+              ),
+            ),
+          if (trailing != null) ...[
+            const SizedBox(width: 10),
+            trailing,
+          ],
+          if (onTap != null) ...[
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: Colors.black26,
+            ),
+          ],
+        ],
+      ),
       onTap: onTap,
+    );
+  }
+}
+
+class _SimpleSettingBottomSheet extends StatelessWidget {
+  const _SimpleSettingBottomSheet({
+    required this.title,
+    required this.options,
+    required this.selected,
+  });
+
+  final String title;
+  final List<String> options;
+  final String selected;
+
+  static const Color brandTeal = Color(0xFF00DFA2);
+
+  @override
+  Widget build(BuildContext context) {
+    return FractionallySizedBox(
+      heightFactor: 0.42,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(26),
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 44,
+              height: 5,
+              decoration: BoxDecoration(
+                color: Colors.black12,
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 18),
+            Expanded(
+              child: ListView.separated(
+                itemCount: options.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final item = options[index];
+                  final isSelected = item == selected;
+
+                  return ListTile(
+                    onTap: () => Navigator.pop(context),
+                    title: Text(
+                      item,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: isSelected
+                        ? const Icon(
+                            Icons.check_circle,
+                            color: brandTeal,
+                            size: 21,
+                          )
+                        : null,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1032,16 +1737,19 @@ class _CameraGridPainter extends CustomPainter {
       Offset(size.width / 3, size.height),
       paint,
     );
+
     canvas.drawLine(
       Offset(size.width * 2 / 3, 0),
       Offset(size.width * 2 / 3, size.height),
       paint,
     );
+
     canvas.drawLine(
       Offset(0, size.height / 3),
       Offset(size.width, size.height / 3),
       paint,
     );
+
     canvas.drawLine(
       Offset(0, size.height * 2 / 3),
       Offset(size.width, size.height * 2 / 3),
@@ -1077,14 +1785,22 @@ class _DashedFramePainter extends CustomPainter {
     const double len = 28;
 
     canvas.drawArc(
-      Rect.fromLTWH(0, 0, 36, 36),
+      const Rect.fromLTWH(0, 0, 36, 36),
       3.14,
       1.57,
       false,
       cornerPaint,
     );
-    canvas.drawLine(const Offset(18, 0), const Offset(len, 0), cornerPaint);
-    canvas.drawLine(const Offset(0, 18), const Offset(0, len), cornerPaint);
+    canvas.drawLine(
+      const Offset(18, 0),
+      const Offset(len, 0),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      const Offset(0, 18),
+      const Offset(0, len),
+      cornerPaint,
+    );
 
     canvas.drawArc(
       Rect.fromLTWH(size.width - 36, 0, 36, 36),
@@ -1143,17 +1859,21 @@ class _DashedFramePainter extends CustomPainter {
 
   void _drawDashedRRect(Canvas canvas, RRect rrect, Paint paint) {
     final path = Path()..addRRect(rrect);
-    const dashWidth = 7.0;
-    const dashSpace = 6.0;
+
+    const double dashWidth = 7;
+    const double dashSpace = 6;
 
     for (final metric in path.computeMetrics()) {
       double distance = 0;
+
       while (distance < metric.length) {
         final next = distance + dashWidth;
+
         canvas.drawPath(
           metric.extractPath(distance, next),
           paint,
         );
+
         distance = next + dashSpace;
       }
     }
