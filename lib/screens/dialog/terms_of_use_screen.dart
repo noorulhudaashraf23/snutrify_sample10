@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class TermsOfUseScreen extends StatelessWidget {
@@ -7,7 +6,6 @@ class TermsOfUseScreen extends StatelessWidget {
   static const Color brandTeal = Color(0xFF00DFA2);
   static const Color brandBlue = Color(0xFF00E5FF);
 
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -124,14 +122,21 @@ class TermsOfUseScreen extends StatelessWidget {
                         'Permission is granted to temporarily download one copy of Snutrify per device for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:',
                       ),
                       _bullet('Modify or copy the materials'),
-                      _bullet('Use the materials for any commercial purpose or public display'),
-                      _bullet('Attempt to reverse engineer any software contained in Snutrify'),
-                      _bullet('Remove any copyright or proprietary notations from the materials'),
+                      _bullet(
+                        'Use the materials for any commercial purpose or public display',
+                      ),
+                      _bullet(
+                        'Attempt to reverse engineer any software contained in Snutrify',
+                      ),
+                      _bullet(
+                        'Remove any copyright or proprietary notations from the materials',
+                      ),
 
                       const SizedBox(height: 14),
                       _heading('3. User Account'),
-                      _body('You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account.'),
-                     
+                      _body(
+                        'You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account.',
+                      ),
 
                       const SizedBox(height: 14),
                       _heading('4. Disclaimer'),
@@ -153,16 +158,15 @@ class TermsOfUseScreen extends StatelessWidget {
 
                       const SizedBox(height: 14),
                       _heading('7. Modifications'),
-                      _body('Snutrify may revise these terms of service at any time without notice. By using this app you are agreeing to be bound by the then current version of these terms of service.'),
-                      
+                      _body(
+                        'Snutrify may revise these terms of service at any time without notice. By using this app you are agreeing to be bound by the then current version of these terms of service.',
+                      ),
 
                       const SizedBox(height: 14),
                       _heading("8. Contact Information"),
                       _body(
                         'If you have any questions about these Terms, please contact us at legal@snutrify.app',
                       ),
-
-                      
                     ],
                   ),
                 ),
@@ -210,11 +214,7 @@ class TermsOfUseScreen extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 7),
-            child: Icon(
-              Icons.circle,
-              size: 5,
-              color: brandTeal,
-            ),
+            child: Icon(Icons.circle, size: 5, color: brandTeal),
           ),
           const SizedBox(width: 10),
           Expanded(

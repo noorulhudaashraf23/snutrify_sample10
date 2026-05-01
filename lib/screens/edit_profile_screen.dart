@@ -9,10 +9,7 @@ import 'package:snutrify/models/profile_data.dart';
 class EditProfileScreen extends StatefulWidget {
   final ProfileData initial;
 
-  const EditProfileScreen({
-    super.key,
-    required this.initial,
-  });
+  const EditProfileScreen({super.key, required this.initial});
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -87,8 +84,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _heightCtrl = TextEditingController(text: p.heightCm?.toString() ?? '');
 
     _gender = p.gender;
-    _activityLevel =
-        _safePick(p.activityLevel, activityOptions, activityOptions[2]);
+    _activityLevel = _safePick(
+      p.activityLevel,
+      activityOptions,
+      activityOptions[2],
+    );
     _goal = _safePick(p.goal, goalOptions, 'Maintain');
     _dietType = _safePick(p.dietType, dietOptions, 'Balanced');
 
@@ -123,7 +123,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final XFile? picked = await _picker.pickImage(source: source, imageQuality: 80);
+    final XFile? picked = await _picker.pickImage(
+      source: source,
+      imageQuality: 80,
+    );
     if (picked == null) return;
     setState(() => _profileImageFile = File(picked.path));
   }
@@ -187,9 +190,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   Future<void> _saveChanges() async {
     if (_user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Not logged in')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Not logged in')));
       return;
     }
 
@@ -211,27 +214,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         await _user!.updateDisplayName(name);
       }
 
-      await _userDoc.set(
-        {
-          'uid': _user!.uid,
-          'displayName': name,
-          'email': email,
-          'profileCompleted': true,
-          'updatedAt': FieldValue.serverTimestamp(),
-          'profile': {
-            'gender': _gender,
-            'age': age,
-            'weight': weight,
-            'height': height,
-            'activityLevel': _activityLevel,
-            'goal': _goal,
-            'dietType': _dietType,
-            'allergies': _allergies,
-            'dislikedFoods': _dislikedFoods,
-          },
+      await _userDoc.set({
+        'uid': _user!.uid,
+        'displayName': name,
+        'email': email,
+        'profileCompleted': true,
+        'updatedAt': FieldValue.serverTimestamp(),
+        'profile': {
+          'gender': _gender,
+          'age': age,
+          'weight': weight,
+          'height': height,
+          'activityLevel': _activityLevel,
+          'goal': _goal,
+          'dietType': _dietType,
+          'allergies': _allergies,
+          'dislikedFoods': _dislikedFoods,
         },
-        SetOptions(merge: true),
-      );
+      }, SetOptions(merge: true));
 
       final updated = ProfileData(
         fullName: name,
@@ -252,9 +252,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       Navigator.pop(context, updated);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Save failed: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Save failed: $e')));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -300,7 +300,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             top: 10,
                             child: InkWell(
                               borderRadius: BorderRadius.circular(999),
-                              onTap: _saving ? null : () => Navigator.pop(context),
+                              onTap: _saving
+                                  ? null
+                                  : () => Navigator.pop(context),
                               child: Container(
                                 width: 38,
                                 height: 38,
@@ -359,8 +361,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     backgroundImage: _profileImageFile != null
                                         ? FileImage(_profileImageFile!)
                                         : const AssetImage(
-                                                'lib/assets/images/profile_image.jpg')
-                                            as ImageProvider,
+                                                'lib/assets/images/profile_image.jpg',
+                                              )
+                                              as ImageProvider,
                                   ),
                                 ),
                                 Container(
@@ -380,8 +383,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             const SizedBox(height: 8),
                             const Text(
                               'Tap to change profile picture',
-                              style:
-                                  TextStyle(fontSize: 12, color: Colors.black54),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.black54,
+                              ),
                             ),
                           ],
                         ),
@@ -405,8 +410,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         icon: Icons.person_outline,
                         controller: _nameCtrl,
                         enabled: !_saving,
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Enter name' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Enter name'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       _textField(
@@ -455,7 +461,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               controller: _weightCtrl,
                               enabled: !_saving,
                               keyboardType:
-                                  const TextInputType.numberWithOptions(decimal: true),
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                             ),
                           ),
                         ],
@@ -482,8 +490,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         items: activityOptions,
                         onChanged: _saving
                             ? null
-                            : (v) =>
-                                setState(() => _activityLevel = v ?? _activityLevel),
+                            : (v) => setState(
+                                () => _activityLevel = v ?? _activityLevel,
+                              ),
                       ),
 
                       const SizedBox(height: 16),
@@ -502,7 +511,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: 8),
                       _dropdown(
                         label: 'Diet Type',
-                        value: dietOptions.contains(_dietType) ? _dietType : null,
+                        value: dietOptions.contains(_dietType)
+                            ? _dietType
+                            : null,
                         items: dietOptions,
                         onChanged: _saving
                             ? null
@@ -526,14 +537,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ElevatedButton(
                             onPressed: _saving
                                 ? null
-                                : () => _addToList(_allergyInputCtrl, _allergies),
+                                : () =>
+                                      _addToList(_allergyInputCtrl, _allergies),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: brandTeal,
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16)),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                             ),
-                            child: const Text('Add',
-                                style: TextStyle(fontSize: 12, color: Colors.white)),
+                            child: const Text(
+                              'Add',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -542,13 +560,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         spacing: 6,
                         runSpacing: 6,
                         children: _allergies
-                            .map((e) => Chip(
-                                  label: Text(e),
-                                  backgroundColor: Colors.red.shade50,
-                                  deleteIcon: const Icon(Icons.close, size: 16),
-                                  onDeleted:
-                                      _saving ? null : () => _removeFromList(_allergies, e),
-                                ))
+                            .map(
+                              (e) => Chip(
+                                label: Text(e),
+                                backgroundColor: Colors.red.shade50,
+                                deleteIcon: const Icon(Icons.close, size: 16),
+                                onDeleted: _saving
+                                    ? null
+                                    : () => _removeFromList(_allergies, e),
+                              ),
+                            )
                             .toList(),
                       ),
 
@@ -569,14 +590,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ElevatedButton(
                             onPressed: _saving
                                 ? null
-                                : () => _addToList(_dislikedInputCtrl, _dislikedFoods),
+                                : () => _addToList(
+                                    _dislikedInputCtrl,
+                                    _dislikedFoods,
+                                  ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: brandTeal,
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16)),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
                             ),
-                            child: const Text('Add',
-                                style: TextStyle(fontSize: 12, color: Colors.white)),
+                            child: const Text(
+                              'Add',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -585,14 +615,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         spacing: 6,
                         runSpacing: 6,
                         children: _dislikedFoods
-                            .map((e) => Chip(
-                                  label: Text(e),
-                                  backgroundColor: Colors.green.shade50,
-                                  deleteIcon: const Icon(Icons.close, size: 16),
-                                  onDeleted: _saving
-                                      ? null
-                                      : () => _removeFromList(_dislikedFoods, e),
-                                ))
+                            .map(
+                              (e) => Chip(
+                                label: Text(e),
+                                backgroundColor: Colors.green.shade50,
+                                deleteIcon: const Icon(Icons.close, size: 16),
+                                onDeleted: _saving
+                                    ? null
+                                    : () => _removeFromList(_dislikedFoods, e),
+                              ),
+                            )
                             .toList(),
                       ),
 
@@ -604,10 +636,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           onPressed: _saving ? null : _saveChanges,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: brandTeal,
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 14, horizontal: 32),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 14,
+                              horizontal: 32,
+                            ),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30)),
+                              borderRadius: BorderRadius.circular(30),
+                            ),
                           ),
                           child: _saving
                               ? const SizedBox(
@@ -615,8 +650,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor:
-                                        AlwaysStoppedAnimation<Color>(Colors.white),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
                                   ),
                                 )
                               : const Text(
@@ -703,7 +739,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required ValueChanged<String?>? onChanged,
   }) {
     return DropdownButtonFormField<String>(
-      value: value,
+      initialValue: value,
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
@@ -715,10 +751,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
       ),
       items: items
-          .map((e) => DropdownMenuItem(
-                value: e,
-                child: Text(e, style: const TextStyle(fontSize: 13)),
-              ))
+          .map(
+            (e) => DropdownMenuItem(
+              value: e,
+              child: Text(e, style: const TextStyle(fontSize: 13)),
+            ),
+          )
           .toList(),
     );
   }

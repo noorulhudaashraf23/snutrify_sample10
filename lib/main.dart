@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:snutrify/screens/meal_plans_screen.dart';
+import 'package:snutrify/screens/food_detected_screen.dart';
+import 'package:snutrify/screens/home_screen.dart';
 import 'firebase_options.dart';
 
 import 'screens/onboarding_flow.dart';
@@ -9,9 +9,7 @@ import 'screens/onboarding_flow.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const SnutrifyApp());
 }
@@ -26,9 +24,7 @@ class SnutrifyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF00DFA2),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00DFA2)),
         fontFamily: 'Roboto',
       ),
       home: const OnboardingFlow(),

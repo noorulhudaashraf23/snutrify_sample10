@@ -3,7 +3,6 @@ import 'package:snutrify/screens/meal_log_store.dart';
 
 import '../models/saved_meal.dart';
 
-
 class ManualNutritionCalculatorScreen extends StatefulWidget {
   const ManualNutritionCalculatorScreen({super.key});
 
@@ -31,11 +30,9 @@ class _ManualNutritionCalculatorScreenState
     'Rice': {'calories': 130, 'protein': 2.7, 'carbs': 28, 'fats': 0.3},
   };
 
-  double get totalCalories =>
-      ingredients.fold(0, (sum, i) => sum + i.calories);
+  double get totalCalories => ingredients.fold(0, (sum, i) => sum + i.calories);
 
-  double get totalProtein =>
-      ingredients.fold(0, (sum, i) => sum + i.protein);
+  double get totalProtein => ingredients.fold(0, (sum, i) => sum + i.protein);
 
   double get totalCarbs => ingredients.fold(0, (sum, i) => sum + i.carbs);
 
@@ -102,9 +99,9 @@ class _ManualNutritionCalculatorScreenState
 
     MealLogStore.addMeal(meal);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Meal saved to basket')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Meal saved to basket')));
 
     Navigator.pop(context);
   }
@@ -120,9 +117,7 @@ class _ManualNutritionCalculatorScreenState
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [brandTeal, brandBlue],
-                ),
+                gradient: LinearGradient(colors: [brandTeal, brandBlue]),
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(26),
                   topRight: Radius.circular(26),
@@ -154,10 +149,7 @@ class _ManualNutritionCalculatorScreenState
                         children: [
                           _label('Meal Name'),
                           const SizedBox(height: 10),
-                          _input(
-                            controller: mealNameCtrl,
-                            hint: 'e.g., eggs',
-                          ),
+                          _input(controller: mealNameCtrl, hint: 'e.g., eggs'),
                         ],
                       ),
                     ),
@@ -295,7 +287,10 @@ class _ManualNutritionCalculatorScreenState
       controller: controller,
       decoration: InputDecoration(
         hintText: hint,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -322,8 +317,10 @@ class _ManualNutritionCalculatorScreenState
             prefixIcon: const Icon(Icons.search, size: 20),
             hintText: 'Type ingredient name (2+ letters)',
             hintStyle: const TextStyle(fontSize: 12, color: Colors.black38),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           ),
         );
@@ -338,7 +335,7 @@ class _ManualNutritionCalculatorScreenState
       children: [
         Expanded(
           child: DropdownButtonFormField<String>(
-            value: item.name,
+            initialValue: item.name,
             decoration: _miniInput(),
             items: foodData.keys
                 .map((e) => DropdownMenuItem(value: e, child: Text(e)))
@@ -370,7 +367,7 @@ class _ManualNutritionCalculatorScreenState
         SizedBox(
           width: 68,
           child: DropdownButtonFormField<String>(
-            value: item.unit,
+            initialValue: item.unit,
             decoration: _miniInput(),
             items: const [
               DropdownMenuItem(value: 'g', child: Text('g')),
@@ -442,15 +439,32 @@ class _ManualNutritionCalculatorScreenState
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _summaryItem('Calories', '${totalCalories.toStringAsFixed(0)} kcal')),
-              Expanded(child: _summaryItem('Protein', '${totalProtein.toStringAsFixed(1)}g')),
+              Expanded(
+                child: _summaryItem(
+                  'Calories',
+                  '${totalCalories.toStringAsFixed(0)} kcal',
+                ),
+              ),
+              Expanded(
+                child: _summaryItem(
+                  'Protein',
+                  '${totalProtein.toStringAsFixed(1)}g',
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _summaryItem('Carbs', '${totalCarbs.toStringAsFixed(1)}g')),
-              Expanded(child: _summaryItem('Fats', '${totalFats.toStringAsFixed(1)}g')),
+              Expanded(
+                child: _summaryItem(
+                  'Carbs',
+                  '${totalCarbs.toStringAsFixed(1)}g',
+                ),
+              ),
+              Expanded(
+                child: _summaryItem('Fats', '${totalFats.toStringAsFixed(1)}g'),
+              ),
             ],
           ),
         ],
@@ -462,9 +476,15 @@ class _ManualNutritionCalculatorScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: Colors.black54),
+        ),
         const SizedBox(height: 6),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
       ],
     );
   }
