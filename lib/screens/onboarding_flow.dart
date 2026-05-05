@@ -10,7 +10,7 @@ const _onboardingImagePaths = [
   'lib/assets/images/onboarding2.jpg',
   'lib/assets/images/onboarding_6.jpg',
   'lib/assets/images/onboarding_5.jpg',
-  'lib/assets/images/onboarding_10.jpg',
+  'lib/assets/images/onboarding.jpg',
 ];
 
 class OnboardingFlow extends StatefulWidget {
