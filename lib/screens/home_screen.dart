@@ -9,19 +9,18 @@ import 'package:snutrify/models/profile_data.dart';
 import 'package:snutrify/screens/edit_profile_screen.dart';
 import 'package:snutrify/screens/meal_log_store.dart';
 import 'package:snutrify/screens/settings_bottom_sheet.dart';
-
+import 'package:snutrify/screens/snutrify_side_panel.dart';
+import 'package:snutrify/services/premium_store.dart';
 
 import 'manual_nutrition_calculator_screen.dart';
 import 'meal_log_screen.dart';
 import 'meal_plans_screen.dart';
+import 'weekly_analytics_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onScanTap;
 
-  const HomeScreen({
-    super.key,
-    this.onScanTap,
-  });
+  const HomeScreen({super.key, this.onScanTap});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -59,29 +58,31 @@ class _HomeScreenState extends State<HomeScreen> {
         .doc(user.uid)
         .snapshots()
         .listen((doc) {
-      final data = doc.data() ?? {};
+          final data = doc.data() ?? {};
 
-      final name =
-          (data['displayName'] ?? data['name'] ?? user.displayName ?? '')
+          final name =
+              (data['displayName'] ?? data['name'] ?? user.displayName ?? '')
+                  .toString()
+                  .trim();
+
+          final email = (data['email'] ?? user.email ?? '').toString().trim();
+          final photo = (data['photoUrl'] ?? user.photoURL ?? '')
               .toString()
               .trim();
 
-      final email = (data['email'] ?? user.email ?? '').toString().trim();
-      final photo = (data['photoUrl'] ?? user.photoURL ?? '').toString().trim();
+          if (!mounted) return;
 
-      if (!mounted) return;
-
-      setState(() {
-        _userName = name.isNotEmpty
-            ? name
-            : email.contains('@')
+          setState(() {
+            _userName = name.isNotEmpty
+                ? name
+                : email.contains('@')
                 ? email.split('@').first
                 : 'User';
 
-        _email = email;
-        _photoUrl = photo.isEmpty ? null : photo;
-      });
-    });
+            _email = email;
+            _photoUrl = photo.isEmpty ? null : photo;
+          });
+        });
   }
 
   void _openPremium() {
@@ -111,7 +112,8 @@ class _HomeScreenState extends State<HomeScreen> {
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: 0.82,
-              child: _HomeSidePanel(
+              heightFactor: 1,
+              child: SnutrifySidePanel(
                 userName: _userName,
                 photoUrl: _photoUrl,
                 onViewSettings: _openSettingsSheet,
@@ -183,31 +185,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
       final updated = await Navigator.push<ProfileData>(
         context,
-        MaterialPageRoute(
-          builder: (_) => EditProfileScreen(initial: initial),
-        ),
+        MaterialPageRoute(builder: (_) => EditProfileScreen(initial: initial)),
       );
 
       if (updated != null) {
-        await FirebaseFirestore.instance.collection('users').doc(user.uid).set(
-          {
-            'displayName': updated.fullName,
-            'email': updated.email,
-            'profile': {
-              'gender': updated.gender,
-              'age': updated.age,
-              'weight': updated.weightKg,
-              'height': updated.heightCm,
-              'activityLevel': updated.activityLevel,
-              'goal': updated.goal,
-              'dietType': updated.dietType,
-              'allergies': updated.allergies,
-              'dislikedFoods': updated.dislikedFoods,
-            },
-            'updatedAt': FieldValue.serverTimestamp(),
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+          'displayName': updated.fullName,
+          'email': updated.email,
+          'profile': {
+            'gender': updated.gender,
+            'age': updated.age,
+            'weight': updated.weightKg,
+            'height': updated.heightCm,
+            'activityLevel': updated.activityLevel,
+            'goal': updated.goal,
+            'dietType': updated.dietType,
+            'allergies': updated.allergies,
+            'dislikedFoods': updated.dislikedFoods,
           },
-          SetOptions(merge: true),
-        );
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
       }
     } finally {
       if (mounted) setState(() => _loadingProfile = false);
@@ -224,11 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.lock_outline,
-            size: 12,
-            color: Colors.orange,
-          ),
+          Icon(Icons.lock_outline, size: 12, color: Colors.orange),
           SizedBox(width: 3),
           Text(
             'Premium',
@@ -274,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.22),
+                                color: Colors.white.withValues(alpha: 0.22),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -312,61 +305,89 @@ class _HomeScreenState extends State<HomeScreen> {
                               radius: 18,
                               backgroundImage:
                                   (_photoUrl != null && _photoUrl!.isNotEmpty)
-                                      ? NetworkImage(_photoUrl!)
-                                      : const AssetImage(
+                                  ? NetworkImage(_photoUrl!)
+                                  : const AssetImage(
                                           'lib/assets/images/profile_image.jpg',
-                                        ) as ImageProvider,
+                                        )
+                                        as ImageProvider,
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 18),
-                      const Row(
-                        children: [
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.local_fire_department_outlined,
-                              iconColor: Colors.deepOrange,
-                              title: 'Calories',
-                              value: '0',
-                              subtitle: 'of 2200 kcal',
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.fitness_center_outlined,
-                              iconColor: Colors.redAccent,
-                              title: 'Protein',
-                              value: '0',
-                              subtitle: 'of 90g',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      const Row(
-                        children: [
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.rice_bowl_outlined,
-                              iconColor: Colors.orange,
-                              title: 'Carbs',
-                              value: '0',
-                              subtitle: 'of 180g',
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: _StatCard(
-                              icon: Icons.water_drop_outlined,
-                              iconColor: Colors.blueAccent,
-                              title: 'Fats',
-                              value: '0',
-                              subtitle: 'of 70g',
-                            ),
-                          ),
-                        ],
+                      ValueListenableBuilder<List>(
+                        valueListenable: MealLogStore.meals,
+                        builder: (context, meals, _) {
+                          final totalCalories = meals.fold<double>(
+                            0,
+                            (total, meal) => total + meal.calories,
+                          );
+                          final totalProtein = meals.fold<double>(
+                            0,
+                            (total, meal) => total + meal.protein,
+                          );
+                          final totalCarbs = meals.fold<double>(
+                            0,
+                            (total, meal) => total + meal.carbs,
+                          );
+                          final totalFats = meals.fold<double>(
+                            0,
+                            (total, meal) => total + meal.fats,
+                          );
+
+                          return Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _StatCard(
+                                      icon:
+                                          Icons.local_fire_department_outlined,
+                                      iconColor: Colors.deepOrange,
+                                      title: 'Calories',
+                                      value: totalCalories.toStringAsFixed(0),
+                                      subtitle: 'from scanned meals',
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: _StatCard(
+                                      icon: Icons.fitness_center_outlined,
+                                      iconColor: Colors.redAccent,
+                                      title: 'Protein',
+                                      value: totalProtein.toStringAsFixed(0),
+                                      subtitle: 'grams tracked',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _StatCard(
+                                      icon: Icons.rice_bowl_outlined,
+                                      iconColor: Colors.orange,
+                                      title: 'Carbs',
+                                      value: totalCarbs.toStringAsFixed(0),
+                                      subtitle: 'grams tracked',
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: _StatCard(
+                                      icon: Icons.water_drop_outlined,
+                                      iconColor: Colors.blueAccent,
+                                      title: 'Fats',
+                                      value: totalFats.toStringAsFixed(0),
+                                      subtitle: 'grams tracked',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -397,7 +418,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 begin: Alignment.bottomCenter,
                                 end: Alignment.topCenter,
                                 colors: [
-                                  Colors.black.withOpacity(0.55),
+                                  Colors.black.withValues(alpha: 0.55),
                                   Colors.transparent,
                                 ],
                               ),
@@ -460,52 +481,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
                         const SizedBox(height: 24),
 
-                        Row(
-                          children: [
-                            const Text(
-                              'AI Meal Suggestions',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const Spacer(),
-                            _premiumBadge(),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        _PremiumFeatureCard(
-                          icon: Icons.shopping_bag_outlined,
-                          title: 'Unlock AI Meal Suggestions',
-                          subtitle:
-                              'Get personalized meal recommendations\ntailored to your goals',
-                          buttonText: 'Upgrade to Premium',
-                          onTap: _openPremium,
-                        ),
-
-                        const SizedBox(height: 22),
-
-                        Row(
-                          children: [
-                            const Text(
-                              'Weekly Analytics',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
-                            ),
-                            const Spacer(),
-                            _premiumBadge(),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        _PremiumFeatureCard(
-                          icon: Icons.trending_up,
-                          title: 'Unlock Weekly Analytics',
-                          subtitle:
-                              'Track your progress with detailed charts\nand insights',
-                          buttonText: 'Upgrade for \$3',
-                          onTap: _openPremium,
+                        ValueListenableBuilder<bool>(
+                          valueListenable: PremiumStore.isPremium,
+                          builder: (context, isPremium, _) {
+                            return Column(
+                              children: [
+                                _aiMealSuggestionsSection(isPremium),
+                                const SizedBox(height: 22),
+                                _weeklyAnalyticsSection(isPremium),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -575,6 +561,310 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  void _openWeeklyAnalytics() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const WeeklyAnalyticsScreen()),
+    );
+  }
+
+  Widget _aiMealSuggestionsSection(bool isPremium) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Text(
+              'AI Meal Suggestions',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
+            const Spacer(),
+            if (isPremium)
+              const Text(
+                'See All',
+                style: TextStyle(
+                  color: brandTeal,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              )
+            else
+              _premiumBadge(),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (isPremium)
+          SizedBox(
+            height: 138,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: const [
+                _MealSuggestionCard(
+                  imagePath:
+                      'lib/assets/images/meal_plan_balance_nutrition.jpg',
+                  title: 'Healthy Breakfast Bowl',
+                  calories: '420 kcal',
+                ),
+                _MealSuggestionCard(
+                  imagePath: 'lib/assets/images/onboarding_grill.jpg',
+                  title: 'Grilled Chicken Salad',
+                  calories: '380 kcal',
+                ),
+                _MealSuggestionCard(
+                  imagePath: 'lib/assets/images/meal_plan_plant_based.jpg',
+                  title: 'Plant Protein Bowl',
+                  calories: '460 kcal',
+                ),
+              ],
+            ),
+          )
+        else
+          _PremiumFeatureCard(
+            icon: Icons.shopping_bag_outlined,
+            title: 'Unlock AI Meal Suggestions',
+            subtitle:
+                'Get personalized meal recommendations\ntailored to your goals',
+            buttonText: 'Upgrade to Premium',
+            onTap: _openPremium,
+          ),
+      ],
+    );
+  }
+
+  Widget _weeklyAnalyticsSection(bool isPremium) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Text(
+              'Weekly Analytics',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
+            const Spacer(),
+            if (isPremium)
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: _openWeeklyAnalytics,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  child: Text(
+                    'View Details',
+                    style: TextStyle(
+                      color: brandTeal,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              )
+            else
+              _premiumBadge(),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (isPremium)
+          ValueListenableBuilder<List>(
+            valueListenable: MealLogStore.meals,
+            builder: (context, meals, _) {
+              final totalCalories = meals.fold<double>(
+                0,
+                (total, meal) => total + meal.calories,
+              );
+              final average = meals.isEmpty
+                  ? 1920
+                  : (totalCalories / 7).round();
+
+              return _WeeklyAnalyticsPreview(
+                averageCalories: average,
+                weeklyChange: '-2.3%',
+                onTap: _openWeeklyAnalytics,
+              );
+            },
+          )
+        else
+          _PremiumFeatureCard(
+            icon: Icons.trending_up,
+            title: 'Unlock Weekly Analytics',
+            subtitle: 'Track your progress with detailed charts\nand insights',
+            buttonText: 'Upgrade for \$3',
+            onTap: _openPremium,
+          ),
+      ],
+    );
+  }
+}
+
+class _MealSuggestionCard extends StatelessWidget {
+  final String imagePath;
+  final String title;
+  final String calories;
+
+  const _MealSuggestionCard({
+    required this.imagePath,
+    required this.title,
+    required this.calories,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 138,
+      margin: const EdgeInsets.only(right: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.07),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Image.asset(
+              imagePath,
+              width: double.infinity,
+              height: 86,
+              fit: BoxFit.cover,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    calories,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeeklyAnalyticsPreview extends StatelessWidget {
+  final int averageCalories;
+  final String weeklyChange;
+  final VoidCallback onTap;
+
+  const _WeeklyAnalyticsPreview({
+    required this.averageCalories,
+    required this.weeklyChange,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const brandTeal = Color(0xFF00DFA2);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _AnalyticsMetric(
+                    label: 'Average Daily Intake',
+                    value: '$averageCalories kcal',
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _AnalyticsMetric(
+                    label: 'Weekly Change',
+                    value: weeklyChange,
+                    accent: brandTeal,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              height: 86,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE9FFF9),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(Icons.trending_up, color: brandTeal, size: 40),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AnalyticsMetric extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? accent;
+
+  const _AnalyticsMetric({
+    required this.label,
+    required this.value,
+    this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11, color: Colors.black54),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            color: accent ?? Colors.black87,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _StatCard extends StatelessWidget {
@@ -625,10 +915,7 @@ class _StatCard extends StatelessWidget {
               ),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  fontSize: 9.5,
-                  color: Colors.black54,
-                ),
+                style: const TextStyle(fontSize: 9.5, color: Colors.black54),
               ),
             ],
           ),
@@ -708,7 +995,7 @@ class _PremiumFeatureCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
+            color: Colors.black.withValues(alpha: 0.07),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -725,11 +1012,7 @@ class _PremiumFeatureCard extends StatelessWidget {
                 color: const Color(0xFFCFFFF1),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: Icon(
-                icon,
-                color: brandTeal,
-                size: 24,
-              ),
+              child: Icon(icon, color: brandTeal, size: 24),
             ),
           ),
           Transform.translate(
@@ -785,174 +1068,6 @@ class _PremiumFeatureCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _HomeSidePanel extends StatelessWidget {
-  final VoidCallback onViewSettings;
-  final String userName;
-  final String? photoUrl;
-
-  const _HomeSidePanel({
-    required this.onViewSettings,
-    required this.userName,
-    required this.photoUrl,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    const brandTeal = Color(0xFF00DFA2);
-
-    return Material(
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: Container(
-        color: Colors.white,
-        child: Column(
-          children: [
-            Container(
-              height: 54,
-              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: Colors.grey.shade200),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: const BoxDecoration(
-                      color: brandTeal,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.eco, color: Colors.white, size: 17),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Snutrify',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-                child: Column(
-                  children: [
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        children: [
-                          Icon(Icons.history, size: 15, color: Colors.black54),
-                          SizedBox(width: 6),
-                          Text(
-                            'Meal History',
-                            style: TextStyle(fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 26,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF8F8F8),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Column(
-                        children: [
-                          Icon(
-                            Icons.camera_alt_outlined,
-                            size: 34,
-                            color: Colors.black26,
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'No meals scanned yet',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Start scanning food to build your history',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: Colors.black38,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: onViewSettings,
-                      child: Container(
-                        height: 58,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF00DFA2), Color(0xFF00E5FF)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundImage:
-                                  (photoUrl != null && photoUrl!.isNotEmpty)
-                                      ? NetworkImage(photoUrl!)
-                                      : const AssetImage(
-                                          'lib/assets/images/profile_image.jpg',
-                                        ) as ImageProvider,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                userName,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            const Icon(
-                              Icons.chevron_right,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

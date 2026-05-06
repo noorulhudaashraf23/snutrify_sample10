@@ -2,14 +2,29 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 
+import 'package:snutrify/nutrition/food_database.dart';
+import 'package:snutrify/services/food_classifier_service.dart';
+
 import 'food_detected_screen.dart';
 
 class EstimateWeightScreen extends StatefulWidget {
   final File imageFile;
+  final String detectedLabel;
+  final double scanConfidence;
+  final int? initialWeight;
+  final int initialPlate;
+  final String portionLabel;
+  final String analysisSummary;
 
   const EstimateWeightScreen({
     super.key,
     required this.imageFile,
+    this.detectedLabel = 'Detected Food',
+    this.scanConfidence = 0.0,
+    this.initialWeight,
+    this.initialPlate = 1,
+    this.portionLabel = '',
+    this.analysisSummary = '',
   });
 
   @override
@@ -20,8 +35,9 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
   static const Color brandTeal = Color(0xFF00DFA2);
   static const Color brandBlue = Color(0xFF00E5FF);
 
-  int selectedPlate = 1;
-  int weight = 284;
+  late int selectedPlate;
+  late int weight;
+  late String portionLabel;
   bool isAnalyzing = false;
 
   final List<_PlateSize> plateSizes = const [
@@ -29,6 +45,19 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
     _PlateSize('Medium', '9–10\ninch'),
     _PlateSize('Large', '11+\ninch'),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    selectedPlate = widget.initialPlate.clamp(0, 2).toInt();
+    final detectedFood = _detectedFood;
+    weight =
+        widget.initialWeight ??
+        FoodClassifierService.estimateGramsFor(detectedFood, selectedPlate);
+    portionLabel = widget.portionLabel.isNotEmpty
+        ? widget.portionLabel
+        : _portionLabelFor(detectedFood, selectedPlate);
+  }
 
   Future<void> _updatePlate(int index) async {
     setState(() {
@@ -41,14 +70,9 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
     if (!mounted) return;
 
     setState(() {
-      if (index == 0) {
-        weight = 220;
-      } else if (index == 1) {
-        weight = 284;
-      } else {
-        weight = 436;
-      }
-
+      final detectedFood = _detectedFood;
+      weight = FoodClassifierService.estimateGramsFor(detectedFood, index);
+      portionLabel = _portionLabelFor(detectedFood, index);
       isAnalyzing = false;
     });
   }
@@ -62,26 +86,59 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
   }
 
   void _confirmAndAnalyze() {
+    final detectedFood = _detectedFood;
+    final nutritionScale = detectedFood.nutritionScaleFor(weight.toDouble());
+    final foodCalories = detectedFood.calories * nutritionScale;
+    final foodProtein = detectedFood.protein * nutritionScale;
+    final foodCarbs = detectedFood.carbs * nutritionScale;
+    final foodFats = detectedFood.fats * nutritionScale;
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => FoodDetectedScreen(
           imageFile: widget.imageFile,
-          detectedLabel: 'Detected Food',
-          confidence: selectedPlate == 2 ? 0.83 : 0.90,
-          calories: weight * 1.38,
-          protein: weight * 0.075,
-          carbs: weight * 0.13,
-          fats: weight * 0.052,
+          detectedLabel: detectedFood.name,
+          confidence: widget.scanConfidence > 0
+              ? widget.scanConfidence
+              : selectedPlate == 2
+              ? 0.83
+              : 0.90,
+          calories: foodCalories,
+          protein: foodProtein,
+          carbs: foodCarbs,
+          fats: foodFats,
+          servingWeightGrams: weight,
+          portionDescription: portionLabel,
+          analysisSummary: widget.analysisSummary,
           allergyWarnings: const [],
         ),
       ),
     );
   }
 
+  FoodItem get _detectedFood {
+    return findFoodItem(widget.detectedLabel) ??
+        findFoodItem('mixed meal') ??
+        foodDB.values.first;
+  }
+
+  String _portionLabelFor(FoodItem food, int plateIndex) {
+    final size = const [
+      'small',
+      'medium',
+      'large',
+    ][plateIndex.clamp(0, 2).toInt()];
+    return food.isDrink ? '$size cup/glass' : '$size plate';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final confidence = selectedPlate == 2 ? 83 : 90;
+    final confidence = widget.scanConfidence > 0
+        ? (widget.scanConfidence * 100).round()
+        : selectedPlate == 2
+        ? 83
+        : 90;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F8FA),
@@ -146,10 +203,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
                   ),
                   const Text(
                     'Estimate Weight',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -203,7 +257,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
           if (isAnalyzing)
             Positioned.fill(
               child: Container(
-                color: Colors.black.withOpacity(0.46),
+                color: Colors.black.withValues(alpha: 0.46),
                 child: const Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -245,21 +299,21 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
             children: [
               _greenCircle(Icons.auto_awesome),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'AI Weight Detection',
-                      style: TextStyle(
+                      'Local Food Detection',
+                      style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    SizedBox(height: 3),
+                    const SizedBox(height: 3),
                     Text(
-                      'Based on plate size analysis',
-                      style: TextStyle(
+                      '${_detectedFood.name} - $portionLabel',
+                      style: const TextStyle(
                         fontSize: 11,
                         color: Colors.black54,
                       ),
@@ -303,6 +357,17 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
               ],
             ),
           ),
+          if (widget.analysisSummary.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              widget.analysisSummary,
+              style: const TextStyle(
+                fontSize: 11,
+                height: 1.35,
+                color: Colors.black54,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -319,10 +384,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
               SizedBox(width: 8),
               Text(
                 'Plate Size',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -353,12 +415,12 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color:
-                            selected ? const Color(0xFFEFFFF7) : Colors.white,
+                        color: selected
+                            ? const Color(0xFFEFFFF7)
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color:
-                              selected ? brandTeal : const Color(0xFFE0E0E0),
+                          color: selected ? brandTeal : const Color(0xFFE0E0E0),
                           width: selected ? 1.4 : 1,
                         ),
                       ),
@@ -373,13 +435,13 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
                                 width: index == 0
                                     ? 34
                                     : index == 1
-                                        ? 46
-                                        : 56,
+                                    ? 46
+                                    : 56,
                                 height: index == 0
                                     ? 34
                                     : index == 1
-                                        ? 46
-                                        : 56,
+                                    ? 46
+                                    : 56,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
@@ -396,8 +458,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 11.5,
-                                  color:
-                                      selected ? brandTeal : Colors.black87,
+                                  color: selected ? brandTeal : Colors.black87,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -433,18 +494,12 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
         children: [
           const Text(
             'Adjust Weight Manually',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
           const Text(
             'You can fine-tune the estimated weight if needed',
-            style: TextStyle(
-              fontSize: 11.5,
-              color: Colors.black54,
-            ),
+            style: TextStyle(fontSize: 11.5, color: Colors.black54),
           ),
           const SizedBox(height: 14),
           Container(
@@ -469,10 +524,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
                 ),
                 const Text(
                   'grams',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.black54,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               ],
             ),
@@ -505,10 +557,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
               SizedBox(width: 8),
               Text(
                 'How It Works',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -529,10 +578,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
     );
   }
 
-  Widget _card({
-    required Widget child,
-    Color color = Colors.white,
-  }) {
+  Widget _card({required Widget child, Color color = Colors.white}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -541,7 +587,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.055),
+            color: Colors.black.withValues(alpha: 0.055),
             blurRadius: 14,
             offset: const Offset(0, 7),
           ),
@@ -555,10 +601,7 @@ class _EstimateWeightScreenState extends State<EstimateWeightScreen> {
     return Container(
       width: 36,
       height: 36,
-      decoration: const BoxDecoration(
-        color: brandTeal,
-        shape: BoxShape.circle,
-      ),
+      decoration: const BoxDecoration(color: brandTeal, shape: BoxShape.circle),
       child: Icon(icon, color: Colors.white, size: 19),
     );
   }

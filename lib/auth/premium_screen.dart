@@ -64,18 +64,12 @@ class PremiumBottomSheet extends StatelessWidget {
                         Text(
                           'Advanced tools to improve your nutrition.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                          ),
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                         SizedBox(height: 14),
                         Text(
                           'One-time upgrade',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 12,
-                          ),
+                          style: TextStyle(color: Colors.white70, fontSize: 12),
                         ),
                         SizedBox(height: 6),
                         Text.rich(
@@ -179,17 +173,20 @@ class PremiumBottomSheet extends StatelessWidget {
                             _PremiumCard(
                               title: 'Diet Plans',
                               tag: 'Premium',
-                              imagePath: 'lib/assets/images/premium image 1.jpg',
+                              imagePath:
+                                  'lib/assets/images/premium image 1.jpg',
                             ),
                             _PremiumCard(
                               title: 'Analytics',
                               tag: 'Premium',
-                              imagePath: 'lib/assets/images/premium image 2.jpg',
+                              imagePath:
+                                  'lib/assets/images/premium image 2.jpg',
                             ),
                             _PremiumCard(
                               title: 'Meal Recs',
                               tag: 'Premium',
-                              imagePath: 'lib/assets/images/premium image 3.jpg',
+                              imagePath:
+                                  'lib/assets/images/premium image 3.jpg',
                             ),
                           ],
                         ),
@@ -201,17 +198,20 @@ class PremiumBottomSheet extends StatelessWidget {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () {
-                              Navigator.push(
-    context,
-    PageRouteBuilder(
-      opaque: false,
-      pageBuilder: (_, __, ___) => const PaymentDialog(),
-    ),
-  );
+                            Navigator.push(
+                              context,
+                              PageRouteBuilder(
+                                opaque: false,
+                                pageBuilder: (_, __, ___) => PaymentDialog(
+                                  onPaymentSuccess: () {
+                                    Navigator.of(context).pop();
+                                  },
+                                ),
+                              ),
+                            );
                           },
                           style: ElevatedButton.styleFrom(
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                             backgroundColor: const Color(0xFF00DFA2),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(30),
@@ -219,10 +219,7 @@ class PremiumBottomSheet extends StatelessWidget {
                           ),
                           child: const Text(
                             'Upgrade for \$3',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 16),
                           ),
                         ),
                       ),
@@ -307,10 +304,7 @@ class _PremiumCard extends StatelessWidget {
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        image: DecorationImage(
-          image: AssetImage(imagePath),
-          fit: BoxFit.cover,
-        ),
+        image: DecorationImage(image: AssetImage(imagePath), fit: BoxFit.cover),
       ),
       child: Container(
         padding: const EdgeInsets.all(8),
@@ -319,10 +313,7 @@ class _PremiumCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
-            colors: [
-              Colors.black.withOpacity(0.6),
-              Colors.transparent,
-            ],
+            colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
           ),
         ),
         child: Align(
@@ -341,10 +332,7 @@ class _PremiumCard extends StatelessWidget {
               ),
               Text(
                 tag,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
             ],
           ),

@@ -1,5 +1,8 @@
 import 'dart:ui';
+import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:snutrify/auth/premium_screen.dart';
 import 'package:snutrify/screens/dialog/app_language_screen.dart';
@@ -7,6 +10,7 @@ import 'package:snutrify/screens/dialog/help_center_screen.dart';
 import 'package:snutrify/screens/dialog/privacy_policy_screen.dart';
 import 'package:snutrify/screens/dialog/report_bug_screen.dart';
 import 'package:snutrify/screens/dialog/terms_of_use_screen.dart';
+import 'package:snutrify/services/premium_store.dart';
 
 import '../auth/login_screen.dart';
 
@@ -22,7 +26,77 @@ class _SettingsSheetState extends State<SettingsSheet> {
   static const _brandBlue = Color(0xFF00E5FF);
 
   String _email = 'sarah@example.com';
+  String _userName = 'User';
+  String? _photoUrl;
   bool _isPremium = false;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _isPremium = PremiumStore.isPremium.value;
+    PremiumStore.isPremium.addListener(_handlePremiumChanged);
+    _listenUserHeader();
+  }
+
+  @override
+  void dispose() {
+    PremiumStore.isPremium.removeListener(_handlePremiumChanged);
+    _profileSub?.cancel();
+    super.dispose();
+  }
+
+  void _handlePremiumChanged() {
+    if (!mounted) return;
+    setState(() {
+      _isPremium = PremiumStore.isPremium.value;
+    });
+  }
+
+  void _listenUserHeader() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final fallbackName = user.displayName?.trim();
+    final fallbackEmail = user.email?.trim() ?? '';
+
+    setState(() {
+      _userName = (fallbackName != null && fallbackName.isNotEmpty)
+          ? fallbackName
+          : fallbackEmail.contains('@')
+          ? fallbackEmail.split('@').first
+          : 'User';
+      _email = fallbackEmail;
+      _photoUrl = user.photoURL;
+    });
+
+    _profileSub = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .snapshots()
+        .listen((doc) {
+          final data = doc.data() ?? {};
+          final name =
+              (data['displayName'] ?? data['name'] ?? user.displayName ?? '')
+                  .toString()
+                  .trim();
+          final email = (data['email'] ?? user.email ?? '').toString().trim();
+          final photo = (data['photoUrl'] ?? user.photoURL ?? '')
+              .toString()
+              .trim();
+
+          if (!mounted) return;
+          setState(() {
+            _userName = name.isNotEmpty
+                ? name
+                : email.contains('@')
+                ? email.split('@').first
+                : 'User';
+            _email = email;
+            _photoUrl = photo.isEmpty ? null : photo;
+          });
+        });
+  }
 
   void _openEditEmailDialog() {
     final controller = TextEditingController(text: _email);
@@ -31,7 +105,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Edit Email',
-      barrierColor: Colors.black.withOpacity(0.35),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (context, animation, secondaryAnimation) {
         return SafeArea(
@@ -172,8 +246,9 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                               Navigator.of(context).pop(),
                                           style: ElevatedButton.styleFrom(
                                             elevation: 0,
-                                            backgroundColor:
-                                                const Color(0xFFF1F1F1),
+                                            backgroundColor: const Color(
+                                              0xFFF1F1F1,
+                                            ),
                                             foregroundColor: Colors.black87,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
@@ -189,8 +264,9 @@ class _SettingsSheetState extends State<SettingsSheet> {
                                       child: SizedBox(
                                         height: 44,
                                         child: InkWell(
-                                          borderRadius:
-                                              BorderRadius.circular(14),
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
                                           onTap: () {
                                             setState(() {
                                               _email = controller.text.trim();
@@ -246,13 +322,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => PremiumBottomSheet(
-        onClosedToScan: () {
-          setState(() {
-            _isPremium = true;
-          });
-        },
-      ),
+      builder: (_) => const PremiumBottomSheet(),
     );
   }
 
@@ -287,10 +357,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                 const SizedBox(height: 16),
                 const Text(
                   'Restore Your Purchases',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 10),
@@ -304,10 +371,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'What happens when you restore?',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -369,18 +433,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.info_outline,
-                  size: 40,
-                  color: Colors.black87,
-                ),
+                const Icon(Icons.info_outline, size: 40, color: Colors.black87),
                 const SizedBox(height: 14),
                 const Text(
                   'No Purchases Found',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
@@ -414,10 +471,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
   void _openTransparentPage(Widget screen) {
     Navigator.push(
       context,
-      PageRouteBuilder(
-        opaque: false,
-        pageBuilder: (_, __, ___) => screen,
-      ),
+      PageRouteBuilder(opaque: false, pageBuilder: (_, __, ___) => screen),
     );
   }
 
@@ -447,9 +501,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                decoration: const BoxDecoration(
-                  gradient: headerBg,
-                ),
+                decoration: const BoxDecoration(gradient: headerBg),
                 child: Row(
                   children: [
                     const Spacer(),
@@ -478,16 +530,22 @@ class _SettingsSheetState extends State<SettingsSheet> {
                       Center(
                         child: Column(
                           children: [
-                            const CircleAvatar(
+                            CircleAvatar(
                               radius: 26,
-                              backgroundImage: AssetImage(
-                                'lib/assets/images/profile_image.jpg',
-                              ),
+                              backgroundImage:
+                                  (_photoUrl != null && _photoUrl!.isNotEmpty)
+                                  ? NetworkImage(_photoUrl!)
+                                  : const AssetImage(
+                                          'lib/assets/images/profile_image.jpg',
+                                        )
+                                        as ImageProvider,
                             ),
                             const SizedBox(height: 8),
-                            const Text(
-                              'Sarah Johnson',
-                              style: TextStyle(
+                            Text(
+                              _userName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
                                 color: primaryText,
                                 fontWeight: FontWeight.w600,
                               ),

@@ -1,4 +1,4 @@
-name: snutrify
+﻿name: snutrify
 description: "A new Flutter project."
 publish_to: 'none'
 
@@ -23,6 +23,7 @@ dependencies:
   camera: ^0.10.5+5
   image_picker: ^1.0.7
   cupertino_icons: ^1.0.8
+  shared_preferences: ^2.2.2
 
 dev_dependencies:
   flutter_test:
@@ -34,4 +35,3 @@ flutter:
 
   assets:
     - lib/assets/images/
-    - lib/assets/ml/      # Make sure to include this for your model and label files (MobilenetV2)

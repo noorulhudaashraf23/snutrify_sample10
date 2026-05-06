@@ -1,8 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:snutrify/services/premium_store.dart';
 
 class PaymentDialog extends StatefulWidget {
-  const PaymentDialog({super.key});
+  final VoidCallback? onPaymentSuccess;
+
+  const PaymentDialog({super.key, this.onPaymentSuccess});
 
   static const Color brandTeal = Color(0xFF00DFA2);
   static const Color brandBlue = Color(0xFF00E5FF);
@@ -28,20 +31,23 @@ class _PaymentDialogState extends State<PaymentDialog> {
     super.dispose();
   }
 
-  void _payNow() {
-    Navigator.pop(context);
+  Future<void> _payNow() async {
+    await PremiumStore.setPremium(true);
+    if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Payment successful. Premium unlocked!'),
-      ),
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context);
+    widget.onPaymentSuccess?.call();
+
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Payment successful. Premium unlocked!')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.35),
+      backgroundColor: Colors.black.withValues(alpha: 0.35),
       body: Stack(
         children: [
           BackdropFilter(
@@ -136,8 +142,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
                                           _input(
                                             controller: cvvController,
                                             hint: '123',
-                                            keyboardType:
-                                                TextInputType.number,
+                                            keyboardType: TextInputType.number,
                                           ),
                                         ],
                                       ),
@@ -155,10 +160,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
 
                               const SizedBox(height: 28),
 
-                              _gradientButton(
-                                text: 'Pay \$3',
-                                onTap: _payNow,
-                              ),
+                              _gradientButton(text: 'Pay \$3', onTap: _payNow),
 
                               const SizedBox(height: 18),
 
@@ -197,11 +199,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.close,
-                  size: 19,
-                  color: Colors.black87,
-                ),
+                child: const Icon(Icons.close, size: 19, color: Colors.black87),
               ),
             ),
           ),
@@ -216,10 +214,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
       padding: const EdgeInsets.fromLTRB(18, 30, 18, 30),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            PaymentDialog.brandTeal,
-            PaymentDialog.brandBlue,
-          ],
+          colors: [PaymentDialog.brandTeal, PaymentDialog.brandBlue],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -273,9 +268,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
           color: selected ? const Color(0xFFEFFFF7) : Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected
-                ? PaymentDialog.brandTeal
-                : const Color(0xFFE0E0E0),
+            color: selected ? PaymentDialog.brandTeal : const Color(0xFFE0E0E0),
             width: selected ? 1.3 : 1,
           ),
         ),
@@ -361,10 +354,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
         style: const TextStyle(fontSize: 13),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
-            fontSize: 13,
-            color: Colors.black38,
-          ),
+          hintStyle: const TextStyle(fontSize: 13, color: Colors.black38),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 14,
             vertical: 12,
@@ -389,10 +379,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
     );
   }
 
-  Widget _gradientButton({
-    required String text,
-    required VoidCallback onTap,
-  }) {
+  Widget _gradientButton({required String text, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -401,10 +388,7 @@ class _PaymentDialogState extends State<PaymentDialog> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [
-              PaymentDialog.brandTeal,
-              PaymentDialog.brandBlue,
-            ],
+            colors: [PaymentDialog.brandTeal, PaymentDialog.brandBlue],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),

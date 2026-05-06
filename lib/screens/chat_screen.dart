@@ -1,5 +1,16 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import 'package:snutrify/models/saved_meal.dart';
+import 'package:snutrify/nutrition/food_database.dart';
+import 'package:snutrify/screens/meal_log_store.dart';
 import 'package:snutrify/screens/settings_bottom_sheet.dart';
+import 'package:snutrify/screens/snutrify_side_panel.dart';
+
+import 'chat_logic.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -9,9 +20,174 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final TextEditingController _messageController = TextEditingController();
+  static const brandTeal = Color(0xFF00DFA2);
+  static const brandBlue = Color(0xFF00E5FF);
 
-  void _openSideDashboard() {
+  final TextEditingController controller = TextEditingController();
+  final ChatLogic logic = ChatLogic();
+  final ScrollController scrollController = ScrollController();
+
+  late final List<_ChatMessage> messages = [
+    _ChatMessage(
+      text:
+          "Hello! I'm your Snutrify AI assistant.\nAsk me anything about food,\nnutrition, diet plans, or health!",
+      isUser: false,
+      sentAt: DateTime.now(),
+    ),
+  ];
+
+  final List<String> suggestions = const [
+    'How many calories in biryani?',
+    'Calories in chai',
+    'Make a high-protein diet plan',
+    'What are good sources of vitamin D?',
+    'Best foods for weight loss',
+    'Nutrition facts for chicken roll',
+    'Healthy breakfast ideas',
+  ];
+
+  String _userName = 'User';
+  String? _photoUrl;
+  bool _isTyping = false;
+
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _profileSub;
+
+  @override
+  void initState() {
+    super.initState();
+    controller.addListener(_handleInputChanged);
+    _listenUserHeader();
+  }
+
+  @override
+  void dispose() {
+    controller.removeListener(_handleInputChanged);
+    controller.dispose();
+    scrollController.dispose();
+    _profileSub?.cancel();
+    super.dispose();
+  }
+
+  void _handleInputChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _listenUserHeader() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final fallbackName = user.displayName?.trim();
+    final fallbackEmail = user.email?.trim() ?? '';
+
+    setState(() {
+      _userName = (fallbackName != null && fallbackName.isNotEmpty)
+          ? fallbackName
+          : fallbackEmail.contains('@')
+              ? fallbackEmail.split('@').first
+              : 'User';
+      _photoUrl = user.photoURL;
+    });
+
+    _profileSub = FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .snapshots()
+        .listen((doc) {
+      final data = doc.data() ?? {};
+      final name =
+          (data['displayName'] ?? data['name'] ?? user.displayName ?? '')
+              .toString()
+              .trim();
+      final email = (data['email'] ?? user.email ?? '').toString().trim();
+      final photo = (data['photoUrl'] ?? user.photoURL ?? '').toString().trim();
+
+      if (!mounted) return;
+
+      setState(() {
+        _userName = name.isNotEmpty
+            ? name
+            : email.contains('@')
+                ? email.split('@').first
+                : 'User';
+        _photoUrl = photo.isEmpty ? null : photo;
+      });
+    });
+  }
+
+  Future<void> sendMessage(String text) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty || _isTyping) return;
+
+    final response = logic.getResponse(trimmed);
+
+    setState(() {
+      messages.add(
+        _ChatMessage(text: trimmed, isUser: true, sentAt: DateTime.now()),
+      );
+      _isTyping = true;
+    });
+
+    controller.clear();
+    _saveToMealHistory(trimmed);
+    _scrollToBottom();
+
+    await Future.delayed(const Duration(milliseconds: 650));
+
+    if (!mounted) return;
+
+    setState(() {
+      messages.add(
+        _ChatMessage(text: response, isUser: false, sentAt: DateTime.now()),
+      );
+      _isTyping = false;
+    });
+
+    _scrollToBottom();
+  }
+
+  void _saveToMealHistory(String userMessage) {
+    final foodItem = findFoodItem(userMessage);
+
+    final meal = SavedMeal(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      mealName: foodItem?.name ?? userMessage,
+      mealType: 'AI Chat',
+      createdAt: DateTime.now(),
+      ingredients: foodItem == null
+          ? []
+          : [
+              SavedIngredient(
+                name: foodItem.name,
+                quantity: 1,
+                unit: 'serving',
+                calories: foodItem.calories.toDouble(),
+                protein: foodItem.protein,
+                carbs: foodItem.carbs,
+                fats: foodItem.fats,
+              ),
+            ],
+      calories: foodItem?.calories.toDouble() ?? 0,
+      protein: foodItem?.protein ?? 0,
+      carbs: foodItem?.carbs ?? 0,
+      fats: foodItem?.fats ?? 0,
+    );
+
+    MealLogStore.addMeal(meal);
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!scrollController.hasClients) return;
+
+      scrollController.animateTo(
+        scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _openSidebar() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -22,7 +198,10 @@ class _ChatScreenState extends State<ChatScreen> {
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: 0.82,
-              child: _ChatSidePanel(
+              heightFactor: 1,
+              child: SnutrifySidePanel(
+                userName: _userName,
+                photoUrl: _photoUrl,
                 onViewSettings: _openSettingsSheet,
               ),
             ),
@@ -33,7 +212,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _openSettingsSheet() {
-    Navigator.pop(context); 
+    Navigator.pop(context);
 
     showModalBottomSheet(
       context: context,
@@ -44,455 +223,231 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
-  void dispose() {
-    _messageController.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      backgroundColor: const Color(0xFFFAFAFA),
+      body: Column(
+        children: [
+          _header(),
+          Expanded(child: _messageList()),
+          if (messages.length == 1 && !_isTyping) _suggestionChips(),
+          _inputField(),
+          const SizedBox(height: 80),
+        ],
+      ),
+    );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    const brandTeal = Color(0xFF00DFA2);
-    const brandBlue = Color(0xFF00E5FF);
-
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            
-            Container(
-              margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [brandTeal, brandBlue],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(26),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.18),
-                    blurRadius: 18,
-                    offset: const Offset(0, 10),
+  Widget _header() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [brandTeal, brandBlue],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(26),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 78,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+            child: Row(
+              children: [
+                _roundHeaderButton(Icons.menu, _openSidebar),
+                const SizedBox(width: 20),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.20),
+                    shape: BoxShape.circle,
                   ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Row(
+                  child: const Icon(
+                    Icons.auto_awesome,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                    
-                      InkWell(
-                        borderRadius: BorderRadius.circular(999),
-                        onTap: _openSideDashboard,
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withOpacity(0.25),
-                          ),
-                          child: const Icon(
-                            Icons.menu,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Snutrify AI Assistant',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Powered by ChatGPT',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.25),
-                        ),
-                        child: const Icon(
-                          Icons.search,
+                      Text(
+                        'Snutrify AI Assistant',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
                           color: Colors.white,
-                          size: 20,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'Powered by ChatGPT',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                
-           
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
 
-            
-            Expanded(
+  Widget _roundHeaderButton(IconData icon, VoidCallback onTap) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(99),
+      onTap: onTap,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.20),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: Colors.white, size: 20),
+      ),
+    );
+  }
+
+  Widget _messageList() {
+    final itemCount = messages.length + (_isTyping ? 1 : 0);
+
+    return ListView.builder(
+      controller: scrollController,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        if (_isTyping && index == itemCount - 1) {
+          return const _TypingBubble();
+        }
+
+        return _MessageBubble(message: messages[index]);
+      },
+    );
+  }
+
+  Widget _suggestionChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Row(
+        children: suggestions.map((text) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => sendMessage(text),
               child: Container(
-                color: Colors.white,
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                  children: [
-                  
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                        margin: const EdgeInsets.only(right: 40),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF7F7F7),
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.04),
-                              blurRadius: 6,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Text(
-                          "Hello! I'm your Snutrify AI assistant.\n"
-                          "Ask me anything about food, nutrition, diet plans, or health!",
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 6),
-                      child: Text(
-                        '06:23 PM',
-                        style:
-                            TextStyle(fontSize: 10, color: Colors.black45),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-
-                    const Text(
-                      'Try asking:',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: const [
-                        _SuggestionChip(
-                          label: 'How many calories in biryani?',
-                        ),
-                        _SuggestionChip(
-                          label: 'Make a high-protein diet plan',
-                        ),
-                        _SuggestionChip(
-                          label: 'What are good sources of vitamin D?',
-                        ),
-                        _SuggestionChip(
-                          label: 'Best foods for weight loss',
-                        ),
-                      ],
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFE8E8E8)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
+                child: Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Colors.black87,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
             ),
-
-            // ---------- INPUT BAR ----------
-            Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 10,
-                    offset: Offset(0, -3),
-                  ),
-                ],
-              ),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF3F5F7),
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: TextField(
-                            controller: _messageController,
-                            minLines: 1,
-                            maxLines: 3,
-                            decoration: const InputDecoration(
-                              isDense: true,
-                              border: InputBorder.none,
-                              hintText:
-                                  'Ask anything about food, diet, health...',
-                              hintStyle: TextStyle(
-                                fontSize: 13,
-                                color: Colors.black38,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: brandTeal,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: brandTeal.withOpacity(0.4),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.send_rounded,
-                              size: 18, color: Colors.white),
-                          onPressed: () {
-                            // TODO: connect to real chat backend
-                            _messageController.clear();
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Ask about calories, meals, diet plans, recipes & more',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.black45,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          );
+        }).toList(),
       ),
     );
   }
-}
 
-// ----------------- SIDE DASHBOARD FOR CHAT -----------------
+  Widget _inputField() {
+    final canSend = controller.text.trim().isNotEmpty && !_isTyping;
 
-class _ChatSidePanel extends StatelessWidget {
-  final VoidCallback onViewSettings;
-
-  const _ChatSidePanel({required this.onViewSettings});
-
-  @override
-  Widget build(BuildContext context) {
-    const brandTeal = Color(0xFF00DFA2);
-
-    return Material(
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: Container(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+      decoration: BoxDecoration(
         color: Colors.white,
-        child: Column(
+        border: Border(
+          top: BorderSide(color: Colors.grey.shade200),
+        ),
+      ),
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.only(left: 14, right: 4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(23),
+          border: Border.all(color: const Color(0xFFE4E4E4)),
+        ),
+        child: Row(
           children: [
-            // Header row
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-              decoration: BoxDecoration(color: Colors.grey.shade100),
-              child: Row(
-                children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    decoration: const BoxDecoration(
-                      color: brandTeal,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.bolt_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                enabled: !_isTyping,
+                minLines: 1,
+                maxLines: 1,
+                textInputAction: TextInputAction.send,
+                style: const TextStyle(fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: _isTyping
+                      ? 'AI is typing...'
+                      : 'Ask about chai, biryani, diet...',
+                  hintStyle: const TextStyle(
+                    fontSize: 12.5,
+                    color: Colors.black26,
+                    fontWeight: FontWeight.w500,
                   ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'Snutrify',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
+                  border: InputBorder.none,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                onSubmitted: sendMessage,
               ),
             ),
-
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                children: [
-                  const Text(
-                    'Chat History',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const _ChatHistoryItem(
-                    title: 'How many calories in biryani?',
-                    subtitle: 'Today',
-                  ),
-                  const _ChatHistoryItem(
-                    title: 'Best protein sources for vegans',
-                    subtitle: 'Yesterday',
-                  ),
-                  const _ChatHistoryItem(
-                    title: 'Low-carb meal ideas',
-                    subtitle: '2 days ago',
-                  ),
-                  const _ChatHistoryItem(
-                    title: 'Protein shake recipe ideas',
-                    subtitle: '3 days ago',
-                  ),
-                  const _ChatHistoryItem(
-                    title: 'Daily calorie target help',
-                    subtitle: '1 week ago',
-                  ),
-
-                  const SizedBox(height: 10),
-                  Divider(color: Colors.grey.shade300, height: 24),
-
-                  const SizedBox(height: 4),
-                  const Row(
-                    children: [
-                      Icon(
-                        Icons.photo_camera_back_outlined,
-                        size: 16,
-                        color: Colors.black54,
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        'Scan History',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-
-                  const _ScanHistoryItem(
-                    imagePath: 'lib/assets/images/dashboard_image_1.jpg',
-                    title: 'Grilled Chicken Salad',
-                    calories: '380 kcal',
-                    timeLabel: 'Today',
-                  ),
-                  const _ScanHistoryItem(
-                    imagePath: 'lib/assets/images/dashboard_image_2.jpg',
-                    title: 'Avocado Toast',
-                    calories: '320 kcal',
-                    timeLabel: 'Yesterday',
-                  ),
-                  const _ScanHistoryItem(
-                    imagePath: 'lib/assets/images/salmon_image_3.jpg',
-                    title: 'Salmon Bowl',
-                    calories: '485 kcal',
-                    timeLabel: '2 days ago',
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                    decoration: BoxDecoration(
-                      color: brandTeal,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(22),
-                      onTap: onViewSettings,
-                      child: Row(
-                        children: const [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundImage: AssetImage(
-                              'lib/assets/images/profile_image.jpg',
-                            ),
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'N_ashraf',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'View Settings',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
-                          ),
-                          SizedBox(width: 4),
-                          Icon(
-                            Icons.chevron_right,
-                            size: 18,
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+            GestureDetector(
+              onTap: canSend ? () => sendMessage(controller.text) : null,
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: canSend ? brandTeal : const Color(0xFFEDEDED),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.send,
+                  color: canSend ? Colors.white : Colors.black26,
+                  size: 17,
+                ),
               ),
             ),
           ],
@@ -502,96 +457,152 @@ class _ChatSidePanel extends StatelessWidget {
   }
 }
 
+class _ChatMessage {
+  final String text;
+  final bool isUser;
+  final DateTime sentAt;
 
-
-class _ChatHistoryItem extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _ChatHistoryItem({
-    required this.title,
-    required this.subtitle,
+  const _ChatMessage({
+    required this.text,
+    required this.isUser,
+    required this.sentAt,
   });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      leading: const Icon(
-        Icons.radio_button_unchecked,
-        size: 18,
-        color: Colors.black45,
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(fontSize: 13, color: Colors.black87),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: const TextStyle(fontSize: 11, color: Colors.black54),
-      ),
-      onTap: () {},
-    );
-  }
 }
 
-class _ScanHistoryItem extends StatelessWidget {
-  final String imagePath;
-  final String title;
-  final String calories;
-  final String timeLabel;
+class _MessageBubble extends StatelessWidget {
+  static const brandTeal = Color(0xFF00DFA2);
+  static const brandBlue = Color(0xFF00E5FF);
 
-  const _ScanHistoryItem({
-    required this.imagePath,
-    required this.title,
-    required this.calories,
-    required this.timeLabel,
-  });
+  final _ChatMessage message;
+
+  const _MessageBubble({required this.message});
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Image.asset(
-          imagePath,
-          width: 34,
-          height: 34,
-          fit: BoxFit.cover,
+    final isUser = message.isUser;
+    final maxWidth = MediaQuery.of(context).size.width * (isUser ? 0.68 : 0.72);
+
+    return Align(
+      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(14, 11, 14, 9),
+          decoration: BoxDecoration(
+            gradient: isUser
+                ? const LinearGradient(
+                    colors: [brandTeal, brandBlue],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            color: isUser ? null : Colors.white,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(18),
+              topRight: const Radius.circular(18),
+              bottomLeft: Radius.circular(isUser ? 18 : 4),
+              bottomRight: Radius.circular(isUser ? 4 : 18),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(
+                  alpha: isUser ? 0.03 : 0.08,
+                ),
+                blurRadius: isUser ? 8 : 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                message.text,
+                style: TextStyle(
+                  color: isUser ? Colors.white : Colors.black87,
+                  fontSize: 12,
+                  height: 1.35,
+                  fontWeight: isUser ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                _formatTime(message.sentAt),
+                style: TextStyle(
+                  color: isUser ? Colors.white70 : Colors.black38,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      title: Text(
-        title,
-        style: const TextStyle(fontSize: 13, color: Colors.black87),
+    );
+  }
+
+  String _formatTime(DateTime date) {
+    final hour = date.hour == 0
+        ? 12
+        : date.hour > 12
+            ? date.hour - 12
+            : date.hour;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+
+    return '$hour:$minute $period';
+  }
+}
+
+class _TypingBubble extends StatelessWidget {
+  const _TypingBubble();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        width: 58,
+        height: 32,
+        margin: const EdgeInsets.only(bottom: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            _TypingDot(),
+            SizedBox(width: 5),
+            _TypingDot(),
+            SizedBox(width: 5),
+            _TypingDot(),
+          ],
+        ),
       ),
-      subtitle: Text(
-        '$calories  •  $timeLabel',
-        style: const TextStyle(fontSize: 11, color: Colors.black54),
-      ),
-      onTap: () {},
     );
   }
 }
 
-class _SuggestionChip extends StatelessWidget {
-  final String label;
-  const _SuggestionChip({required this.label});
+class _TypingDot extends StatelessWidget {
+  const _TypingDot();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3F5F7),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 12, color: Colors.black87),
+      width: 6,
+      height: 6,
+      decoration: const BoxDecoration(
+        color: Colors.black38,
+        shape: BoxShape.circle,
       ),
     );
   }

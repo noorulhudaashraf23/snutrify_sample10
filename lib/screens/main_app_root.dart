@@ -7,10 +7,7 @@ import 'chat_screen.dart';
 class MainAppRoot extends StatefulWidget {
   final int selectedIndex;
 
-  const MainAppRoot({
-    super.key,
-    this.selectedIndex = 0,
-  });
+  const MainAppRoot({super.key, this.selectedIndex = 0});
 
   @override
   State<MainAppRoot> createState() => _MainAppRootState();
@@ -19,8 +16,11 @@ class MainAppRoot extends StatefulWidget {
 class _MainAppRootState extends State<MainAppRoot> {
   late int _index;
   late final List<Widget> _pages;
+  final GlobalKey<ScanScreenState> _scanKey = GlobalKey<ScanScreenState>();
+  bool _isScanCapturing = false;
 
   static const Color _primary = Color(0xFF00DFA2);
+  static const Color _secondary = Color(0xFF00E5FF);
 
   @override
   void initState() {
@@ -33,9 +33,30 @@ class _MainAppRootState extends State<MainAppRoot> {
           setState(() => _index = 1);
         },
       ),
-      const ScanScreen(),
+      ScanScreen(
+        key: _scanKey,
+        showInlineScanButton: false,
+        onCaptureStateChanged: _handleScanCaptureStateChanged,
+      ),
       const ChatScreen(),
     ];
+  }
+
+  void _handleScanCaptureStateChanged(bool isCapturing) {
+    if (!mounted || _isScanCapturing == isCapturing) return;
+
+    setState(() {
+      _isScanCapturing = isCapturing;
+    });
+  }
+
+  void _handleCenterScanTap() {
+    if (_index != 1) {
+      setState(() => _index = 1);
+      return;
+    }
+
+    _scanKey.currentState?.captureAndScanFromNav();
   }
 
   @override
@@ -43,37 +64,23 @@ class _MainAppRootState extends State<MainAppRoot> {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       extendBody: true,
-      body: IndexedStack(
-        index: _index,
-        children: _pages,
-      ),
+      body: IndexedStack(index: _index, children: _pages),
       bottomNavigationBar: SizedBox(
-        height: 80,
+        height: 92,
         child: Stack(
+          clipBehavior: Clip.none,
           alignment: Alignment.bottomCenter,
           children: [
             Positioned.fill(
-              top: 20,
+              top: 28,
               child: Container(
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(26),
-                    topRight: Radius.circular(26),
+                  border: Border(
+                    top: BorderSide(color: Color(0xFFEAEAEA), width: 1),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 8,
-                      offset: Offset(0, -2),
-                    ),
-                  ],
                 ),
-                padding: const EdgeInsets.only(
-                  left: 40,
-                  right: 40,
-                  bottom: 10,
-                ),
+                padding: const EdgeInsets.only(left: 42, right: 42, bottom: 14),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -83,7 +90,7 @@ class _MainAppRootState extends State<MainAppRoot> {
                       label: 'Home',
                       pageIndex: 0,
                     ),
-                    const SizedBox(width: 60),
+                    const SizedBox(width: 78),
                     _bottomItem(
                       icon: Icons.chat_bubble_outline,
                       activeIcon: Icons.chat_bubble,
@@ -94,43 +101,50 @@ class _MainAppRootState extends State<MainAppRoot> {
                 ),
               ),
             ),
-
-            // Hidden on Scan screen to avoid double scan button.
-            if (_index != 1)
-              Positioned(
-                top: 0,
-                child: GestureDetector(
-                  onTap: () => setState(() => _index = 1),
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: _primary.withOpacity(0.4),
-                          blurRadius: 18,
-                          spreadRadius: 4,
-                        ),
-                      ],
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF00DFA2),
-                          Color(0xFF00E5FF),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+            Positioned(
+              top: 0,
+              child: GestureDetector(
+                onTap: _isScanCapturing ? null : _handleCenterScanTap,
+                child: Container(
+                  width: 62,
+                  height: 62,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [_primary, _secondary],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _primary.withValues(alpha: 0.35),
+                        blurRadius: 30,
+                        spreadRadius: 10,
                       ),
-                      border: Border.all(color: Colors.white, width: 4),
-                    ),
-                    child: const Icon(
-                      Icons.center_focus_strong,
-                      size: 30,
-                      color: Colors.white,
-                    ),
+                    ],
+                    border: Border.all(color: Colors.white, width: 5),
+                  ),
+                  child: Center(
+                    child: _isScanCapturing
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          )
+                        : const Icon(
+                            Icons.center_focus_strong,
+                            size: 28,
+                            color: Colors.white,
+                          ),
                   ),
                 ),
               ),
+            ),
           ],
         ),
       ),

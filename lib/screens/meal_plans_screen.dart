@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:snutrify/auth/premium_screen.dart';
+import 'package:snutrify/services/premium_store.dart';
 
 class MealPlansScreen extends StatefulWidget {
   const MealPlansScreen({super.key});
@@ -12,8 +13,57 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
   static const brandTeal = Color(0xFF00DFA2);
   static const brandBlue = Color(0xFF00E5FF);
 
-  bool _balancedExpanded = false;
+  int? _expandedIndex;
   int _selectedDay = 1;
+  String? _activePlan;
+
+  final List<MealPlanData> _plans = const [
+    MealPlanData(
+      title: 'Balanced Nutrition',
+      subtitle: 'A well-rounded meal plan for overall health',
+      imagePath: 'lib/assets/images/meal_plan_balance_nutrition.jpg',
+      duration: '7 days',
+      calories: '2,000 kcal/day',
+      macro: 'P:25% C:50% F:25%',
+      requiresPremium: false,
+    ),
+    MealPlanData(
+      title: 'Weight Loss Pro',
+      subtitle: 'Calorie deficit plan for sustainable fat loss',
+      imagePath: 'lib/assets/images/meal_plan_weight_loss.jpg',
+      duration: '14 days',
+      calories: '1,600 kcal/day',
+      macro: 'P:35% C:35% F:30%',
+      requiresPremium: true,
+    ),
+    MealPlanData(
+      title: 'Muscle Builder',
+      subtitle: 'High protein plan for muscle growth & recovery',
+      imagePath: 'lib/assets/images/meal_plan_muscle.jpg',
+      duration: '21 days',
+      calories: '2,500 kcal/day',
+      macro: 'P:40% C:40% F:20%',
+      requiresPremium: true,
+    ),
+    MealPlanData(
+      title: 'Keto Lifestyle',
+      subtitle: 'Low-carb, high-fat plan for ketosis',
+      imagePath: 'lib/assets/images/meal_plan_protein_based_power.jpg',
+      duration: '30 days',
+      calories: '1,800 kcal/day',
+      macro: 'P:25% C:5% F:70%',
+      requiresPremium: true,
+    ),
+    MealPlanData(
+      title: 'Plant-Based Power',
+      subtitle: '100% vegan nutrition plan',
+      imagePath: 'lib/assets/images/meal_plan_plant_based.jpg',
+      duration: '14 days',
+      calories: '1,900 kcal/day',
+      macro: 'P:20% C:55% F:25%',
+      requiresPremium: true,
+    ),
+  ];
 
   void _openPremium(BuildContext context) {
     showModalBottomSheet(
@@ -24,142 +74,133 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
     );
   }
 
+  void _handlePlanTap({required int index, required bool isPremium}) {
+    final plan = _plans[index];
+    final locked = plan.requiresPremium && !isPremium;
+
+    if (locked) {
+      _openPremium(context);
+      return;
+    }
+
+    setState(() {
+      _selectedDay = 1;
+      _expandedIndex = _expandedIndex == index ? null : index;
+    });
+  }
+
+  void _activatePlan(MealPlanData plan) {
+    setState(() {
+      _activePlan = plan.title;
+    });
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('${plan.title} activated')));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final plans = [
-      MealPlanData(
-        title: 'Balanced Nutrition',
-        subtitle: 'A well-rounded meal plan for overall health',
-        imagePath: 'lib/assets/images/meal_plan_balance_nutrition.jpg',
-        duration: '7 days',
-        calories: '2,000 kcal/day',
-        macro: 'P:25% C:50% F:25%',
-        locked: false,
-      ),
-      MealPlanData(
-        title: 'Weight Loss Pro',
-        subtitle: 'Calorie deficit plan for sustainable fat loss',
-        imagePath: 'lib/assets/images/meal_plan_weight_loss.jpg',
-        duration: '14 days',
-        calories: '1,600 kcal/day',
-        macro: 'P:35% C:35% F:30%',
-        locked: true,
-      ),
-      MealPlanData(
-        title: 'Muscle Builder',
-        subtitle: 'High protein plan for muscle growth & recovery',
-        imagePath: 'lib/assets/images/meal_plan_muscle.jpg',
-        duration: '21 days',
-        calories: '2,500 kcal/day',
-        macro: 'P:40% C:40% F:20%',
-        locked: true,
-      ),
-      MealPlanData(
-        title: 'Keto Lifestyle',
-        subtitle: 'Low-carb, high-fat plan for ketosis',
-        imagePath: 'lib/assets/images/meal_plan_protein_based_power.jpg',
-        duration: '30 days',
-        calories: '1,800 kcal/day',
-        macro: 'P:25% C:5% F:70%',
-        locked: true,
-      ),
-      MealPlanData(
-        title: 'Plant-Based Power',
-        subtitle: '100% vegan nutrition plan',
-        imagePath: 'lib/assets/images/meal_plan_plant_based.jpg',
-        duration: '14 days',
-        calories: '1,900 kcal/day',
-        macro: 'P:20% C:55% F:25%',
-        locked: true,
-      ),
-    ];
+    return ValueListenableBuilder<bool>(
+      valueListenable: PremiumStore.isPremium,
+      builder: (context, isPremium, _) {
+        return Scaffold(
+          backgroundColor: const Color(0xFFF7F8FA),
+          body: SafeArea(
+            child: Column(
+              children: [
+                _header(context),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+                    itemCount: _plans.length + (isPremium ? 0 : 1),
+                    itemBuilder: (context, rawIndex) {
+                      if (!isPremium && rawIndex == 0) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 18),
+                          child: _premiumBanner(context),
+                        );
+                      }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [brandTeal, brandBlue],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(26),
-                  topRight: Radius.circular(26),
-                ),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      _circleBack(context),
-                      const Expanded(
-                        child: Center(
-                          child: Text(
-                            'Meal Plans',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                      final index = rawIndex - (isPremium ? 0 : 1);
+                      final plan = _plans[index];
+                      final expanded = _expandedIndex == index;
+                      final locked = plan.requiresPremium && !isPremium;
+
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Column(
+                          children: [
+                            _mealPlanCard(
+                              plan: plan,
+                              locked: locked,
+                              expanded: expanded,
+                              active: _activePlan == plan.title,
+                              onTap: () => _handlePlanTap(
+                                index: index,
+                                isPremium: isPremium,
+                              ),
                             ),
-                          ),
+                            if (expanded)
+                              _planDetails(
+                                plan: plan,
+                                active: _activePlan == plan.title,
+                              ),
+                          ],
                         ),
-                      ),
-                      const SizedBox(width: 36),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  const Text(
-                    'Choose a personalized plan to reach your goals',
-                    style: TextStyle(color: Colors.white, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
-                children: [
-                  _premiumBanner(context),
-                  const SizedBox(height: 18),
-
-                  _mealPlanCard(
-                    context: context,
-                    plan: plans[0],
-                    expanded: _balancedExpanded,
-                    onTap: () {
-                      setState(() {
-                        _balancedExpanded = !_balancedExpanded;
-                      });
+                      );
                     },
                   ),
-
-                  if (_balancedExpanded) _balancedDetails(),
-
-                  const SizedBox(height: 16),
-
-                  ...plans.skip(1).map(
-                        (plan) => Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: _mealPlanCard(
-                            context: context,
-                            plan: plan,
-                            expanded: false,
-                            onTap: () => _openPremium(context),
-                          ),
-                        ),
-                      ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [brandTeal, brandBlue],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(26),
+          topRight: Radius.circular(26),
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _circleBack(context),
+              const Expanded(
+                child: Center(
+                  child: Text(
+                    'Meal Plans',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 36),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Choose a personalized plan to reach your goals',
+            style: TextStyle(color: Colors.white, fontSize: 12),
+          ),
+        ],
       ),
     );
   }
@@ -172,7 +213,7 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.22),
+          color: Colors.white.withValues(alpha: 0.22),
           shape: BoxShape.circle,
         ),
         child: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
@@ -188,7 +229,7 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 14,
             offset: const Offset(0, 7),
           ),
@@ -203,7 +244,11 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
               color: Color(0xFFFFE7BA),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.lock_outline, color: Colors.orange, size: 20),
+            child: const Icon(
+              Icons.lock_outline,
+              color: Colors.orange,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -246,9 +291,10 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
   }
 
   Widget _mealPlanCard({
-    required BuildContext context,
     required MealPlanData plan,
+    required bool locked,
     required bool expanded,
+    required bool active,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
@@ -257,12 +303,12 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
-          border: expanded
+          border: expanded || active
               ? Border.all(color: brandTeal, width: 1.5)
               : Border.all(color: Colors.transparent),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 14,
               offset: const Offset(0, 7),
             ),
@@ -281,15 +327,18 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
                     width: double.infinity,
                     fit: BoxFit.cover,
                   ),
-                  if (plan.locked)
+                  if (locked)
                     Positioned.fill(
                       child: Container(
-                        color: Colors.black.withOpacity(0.36),
+                        color: Colors.black.withValues(alpha: 0.38),
                         child: const Center(
                           child: CircleAvatar(
                             radius: 23,
                             backgroundColor: Color(0x80FFFFFF),
-                            child: Icon(Icons.lock_outline, color: Colors.white),
+                            child: Icon(
+                              Icons.lock_outline,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
@@ -298,12 +347,18 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
                     top: 10,
                     right: 10,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Text(plan.duration, style: const TextStyle(fontSize: 10)),
+                      child: Text(
+                        plan.duration,
+                        style: const TextStyle(fontSize: 10),
+                      ),
                     ),
                   ),
                 ],
@@ -324,24 +379,14 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
                             ),
                           ),
                         ),
-                        if (plan.locked)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0CE),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Row(
-                              children: [
-                                Icon(Icons.lock_outline, color: Colors.orange, size: 12),
-                                SizedBox(width: 3),
-                                Text(
-                                  'Premium',
-                                  style: TextStyle(fontSize: 10, color: Colors.orange),
-                                ),
-                              ],
-                            ),
-                          ),
+                        if (active)
+                          const Icon(
+                            Icons.check_circle,
+                            color: brandTeal,
+                            size: 18,
+                          )
+                        else if (locked)
+                          _premiumBadge(),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -364,42 +409,56 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
                         const SizedBox(width: 4),
                         Text(
                           plan.calories,
-                          style: const TextStyle(fontSize: 11, color: Colors.black54),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.black54,
+                          ),
                         ),
                         const SizedBox(width: 12),
-                        const Icon(Icons.track_changes, size: 14, color: Colors.black45),
+                        const Icon(
+                          Icons.track_changes,
+                          size: 14,
+                          color: Colors.black45,
+                        ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             plan.macro,
-                            style: const TextStyle(fontSize: 11, color: Colors.black54),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.black54,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    if (!plan.locked) ...[
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Text(
-                            expanded ? 'Hide Details' : 'View Details',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: brandTeal,
-                              fontWeight: FontWeight.w600,
-                            ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Text(
+                          locked
+                              ? 'Premium'
+                              : expanded
+                              ? 'View Details'
+                              : 'Tap to view',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: locked ? Colors.orange : brandTeal,
+                            fontWeight: FontWeight.w600,
                           ),
-                          const Spacer(),
-                          Icon(
-                            expanded
-                                ? Icons.keyboard_arrow_up_rounded
-                                : Icons.keyboard_arrow_down_rounded,
-                            color: brandTeal,
-                            size: 22,
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        const Spacer(),
+                        Icon(
+                          locked
+                              ? Icons.lock_outline
+                              : expanded
+                              ? Icons.keyboard_arrow_down_rounded
+                              : Icons.chevron_right,
+                          color: locked ? Colors.orange : brandTeal,
+                          size: 22,
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -410,7 +469,27 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
     );
   }
 
-  Widget _balancedDetails() {
+  Widget _premiumBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF0CE),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.lock_outline, color: Colors.orange, size: 12),
+          SizedBox(width: 3),
+          Text('Premium', style: TextStyle(fontSize: 10, color: Colors.orange)),
+        ],
+      ),
+    );
+  }
+
+  Widget _planDetails({required MealPlanData plan, required bool active}) {
+    final totalDays = _durationDays(plan.duration);
+    final meals = _mealsFor(plan.title, _selectedDay);
+
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
@@ -419,7 +498,7 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 14,
             offset: const Offset(0, 7),
           ),
@@ -429,10 +508,10 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 34,
+            height: 36,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: 7,
+              itemCount: totalDays,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final day = index + 1;
@@ -441,7 +520,7 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
                 return GestureDetector(
                   onTap: () => setState(() => _selectedDay = day),
                   child: CircleAvatar(
-                    radius: 16,
+                    radius: 17,
                     backgroundColor: selected ? brandTeal : Colors.white,
                     child: Text(
                       '$day',
@@ -456,46 +535,38 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
               },
             ),
           ),
-
           const SizedBox(height: 14),
           Text(
             'Day $_selectedDay Meals',
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
-
-          const _MealItem(
-            icon: '🍳',
+          _MealItem(
+            icon: Icons.breakfast_dining_outlined,
             title: 'Breakfast',
-            meal: 'Oatmeal with berries & almonds',
+            meal: meals.breakfast,
           ),
           const SizedBox(height: 10),
-          const _MealItem(
-            icon: '🥗',
+          _MealItem(
+            icon: Icons.lunch_dining_outlined,
             title: 'Lunch',
-            meal: 'Grilled chicken salad with quinoa',
+            meal: meals.lunch,
           ),
           const SizedBox(height: 10),
-          const _MealItem(
-            icon: '🍽️',
+          _MealItem(
+            icon: Icons.dinner_dining_outlined,
             title: 'Dinner',
-            meal: 'Baked salmon with sweet potato\n& broccoli',
+            meal: meals.dinner,
           ),
           const SizedBox(height: 10),
-          const _MealItem(
-            icon: '🍎',
+          _MealItem(
+            icon: Icons.apple_outlined,
             title: 'Snacks',
-            meal: 'Greek yogurt, apple, mixed nuts',
+            meal: meals.snacks,
           ),
-
           const SizedBox(height: 16),
-
           GestureDetector(
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Balanced Nutrition plan activated')),
-              );
-            },
+            onTap: active ? null : () => _activatePlan(plan),
             child: Container(
               height: 44,
               width: double.infinity,
@@ -507,15 +578,19 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
                 ),
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: const Center(
+              child: Center(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle_outline, color: Colors.white, size: 18),
-                    SizedBox(width: 8),
+                    Icon(
+                      active ? Icons.check_circle : Icons.check_circle_outline,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
                     Text(
-                      'Activate This Plan',
-                      style: TextStyle(
+                      active ? 'Active Plan' : 'Activate This Plan',
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -530,10 +605,54 @@ class _MealPlansScreenState extends State<MealPlansScreen> {
       ),
     );
   }
+
+  int _durationDays(String duration) {
+    return int.tryParse(duration.split(' ').first) ?? 7;
+  }
+
+  _PlanMeals _mealsFor(String title, int day) {
+    switch (title) {
+      case 'Weight Loss Pro':
+        return const _PlanMeals(
+          breakfast: 'Egg white omelet with spinach',
+          lunch: 'Turkey breast with mixed greens',
+          dinner: 'Grilled fish with asparagus',
+          snacks: 'Carrot sticks, protein shake',
+        );
+      case 'Muscle Builder':
+        return const _PlanMeals(
+          breakfast: 'Greek yogurt, eggs, whole-grain toast',
+          lunch: 'Chicken breast with brown rice & veggies',
+          dinner: 'Lean beef with pasta & greens',
+          snacks: 'Protein bar, cottage cheese, banana',
+        );
+      case 'Keto Lifestyle':
+        return const _PlanMeals(
+          breakfast: 'Avocado & eggs with bacon',
+          lunch: 'Caesar salad with grilled chicken',
+          dinner: 'Ribeye steak with cauliflower mash',
+          snacks: 'Cheese, macadamia nuts, pork rinds',
+        );
+      case 'Plant-Based Power':
+        return const _PlanMeals(
+          breakfast: 'Smoothie bowl with chia seeds',
+          lunch: 'Buddha bowl with tofu & quinoa',
+          dinner: 'Lentil curry with brown rice',
+          snacks: 'Hummus with veggies, fruit, nuts',
+        );
+      default:
+        return const _PlanMeals(
+          breakfast: 'Oatmeal with berries & almonds',
+          lunch: 'Grilled chicken salad with quinoa',
+          dinner: 'Baked salmon with sweet potato & broccoli',
+          snacks: 'Greek yogurt, apple, mixed nuts',
+        );
+    }
+  }
 }
 
 class _MealItem extends StatelessWidget {
-  final String icon;
+  final IconData icon;
   final String title;
   final String meal;
 
@@ -555,7 +674,7 @@ class _MealItem extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 24)),
+          Icon(icon, color: _MealPlansScreenState.brandTeal, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -590,15 +709,29 @@ class MealPlanData {
   final String duration;
   final String calories;
   final String macro;
-  final bool locked;
+  final bool requiresPremium;
 
-  MealPlanData({
+  const MealPlanData({
     required this.title,
     required this.subtitle,
     required this.imagePath,
     required this.duration,
     required this.calories,
     required this.macro,
-    required this.locked,
+    required this.requiresPremium,
+  });
+}
+
+class _PlanMeals {
+  final String breakfast;
+  final String lunch;
+  final String dinner;
+  final String snacks;
+
+  const _PlanMeals({
+    required this.breakfast,
+    required this.lunch,
+    required this.dinner,
+    required this.snacks,
   });
 }

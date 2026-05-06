@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:snutrify/screens/food_detected_screen.dart';
-import 'package:snutrify/screens/home_screen.dart';
-import 'firebase_options.dart';
 
+import 'firebase_options.dart';
+import 'screens/meal_log_store.dart';
 import 'screens/onboarding_flow.dart';
+import 'services/premium_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await MealLogStore.initialize();
+  await PremiumStore.initialize();
 
   runApp(const SnutrifyApp());
 }
